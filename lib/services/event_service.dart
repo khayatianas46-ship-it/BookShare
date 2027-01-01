@@ -2,9 +2,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/models.dart';
 import '../utils/library_exception.dart';
+import '../utils/i18n.dart';
+import 'sample_events.dart';
 
 class EventService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+  EventService({FirebaseFirestore? db})
+      : _db = db ?? FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> get _events =>
       _db.collection('events');
@@ -57,10 +61,16 @@ class EventService {
       final snapshot = await tx.get(_events.doc(event.id));
       final registered = (snapshot.data()?['registeredCount'] ?? 0) as num;
       if (event.capacity < registered) {
-        throw LibraryException('Il y a déjà $registered inscrits.');
+        throw LibraryException(tr('Il y a déjà {0} inscrits.', [registered]));
       }
       tx.update(snapshot.reference, data);
     });
+  }
+
+  Future<void> importSamples(String uid) async {
+    for (final event in sampleEvents(DateTime.now())) {
+      await save(event, uid);
+    }
   }
 
   Future<void> register(LibraryEvent event, Member member) {
@@ -70,15 +80,15 @@ class EventService {
       final eventSnapshot = await tx.get(eventRef);
       final registration = await tx.get(registrationRef);
       if (!eventSnapshot.exists) {
-        throw const LibraryException('Cet événement n’existe plus.');
+        throw LibraryException(tr('Cet événement n’existe plus.'));
       }
       if (registration.exists) {
-        throw const LibraryException('Tu es déjà inscrit à cet événement.');
+        throw LibraryException(tr('Tu es déjà inscrit à cet événement.'));
       }
       final current =
           LibraryEvent.fromMap(eventSnapshot.id, eventSnapshot.data()!);
       if (current.isFull) {
-        throw const LibraryException('Toutes les places sont réservées.');
+        throw LibraryException(tr('Toutes les places sont réservées.'));
       }
       tx.set(registrationRef, {
         'eventId': event.id,

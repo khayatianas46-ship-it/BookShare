@@ -11,6 +11,7 @@ import '../../utils/formatters.dart';
 import '../../widgets/common.dart';
 import '../shell/main_shell.dart';
 import 'event_form_page.dart';
+import '../../utils/i18n.dart';
 
 class EventsPage extends StatefulWidget {
   final VoidCallback onLogin;
@@ -29,7 +30,7 @@ class _EventsPageState extends State<EventsPage> {
     final auth = context.watch<AppAuthProvider>();
     if (auth.member == null) {
       return LoginRequired(
-        message: 'Connecte-toi pour voir les événements et t’inscrire.',
+        message: tr('Connecte-toi pour voir les événements et t’inscrire.'),
         onLogin: widget.onLogin,
       );
     }
@@ -43,9 +44,9 @@ class _EventsPageState extends State<EventsPage> {
 
     return CenteredList(
       children: [
-        const PageHeader(
-          title: 'Événements',
-          subtitle: 'Partageons le plaisir de lire ensemble.',
+        PageHeader(
+          title: tr('Événements'),
+          subtitle: tr('Partageons le plaisir de lire ensemble.'),
         ),
         if (auth.isStaff)
           Padding(
@@ -53,13 +54,13 @@ class _EventsPageState extends State<EventsPage> {
             child: FilledButton.icon(
               onPressed: () => push<void>(context, const EventFormPage()),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Publier un événement'),
+              label: Text(tr('Publier un événement')),
             ),
           ),
         Panel(
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
           child: TableCalendar<LibraryEvent>(
-            locale: 'fr_FR',
+            locale: dateLocale,
             firstDay: DateTime.utc(2024),
             lastDay: DateTime.utc(2035, 12, 31),
             focusedDay: _focused,
@@ -94,17 +95,27 @@ class _EventsPageState extends State<EventsPage> {
           ),
         ),
         SectionTitle(
-          day == null ? 'À venir' : 'Le ${formatDate(day)}',
+          day == null ? tr('À venir') : tr('Le {0}', [formatDate(day)]),
         ),
         if (provider.error != null)
           Text(provider.error!)
         else if (provider.loading)
           const Center(child: CircularProgressIndicator())
         else if (events.isEmpty)
-          const EmptyState(
+          EmptyState(
             icon: Icons.event_available_rounded,
-            title: 'Aucun événement',
-            message: 'Les prochains ateliers et lectures apparaîtront ici.',
+            title: tr('Aucun événement'),
+            message: tr('Les prochains ateliers et lectures apparaîtront ici.'),
+            action: auth.isStaff && provider.events.isEmpty
+                ? OutlinedButton(
+                    onPressed: () => runAction(
+                      context,
+                      () => provider.service.importSamples(auth.member!.id),
+                      success: tr('Événements d’exemple ajoutés.'),
+                    ),
+                    child: Text(tr('Importer les exemples')),
+                  )
+                : null,
           ),
         for (final event in events)
           _EventCard(
@@ -126,11 +137,11 @@ class _EventCard extends StatelessWidget {
     final notifications = context.read<NotificationService>();
     final ok = await confirm(
       context,
-      'Supprimer cet événement ?',
+      tr('Supprimer cet événement ?'),
       message: event.registeredCount > 0
-          ? 'Les ${event.registeredCount} inscrit(s) seront prévenus.'
-          : 'Cette action est définitive.',
-      action: 'Supprimer',
+          ? tr('Les {0} inscrit(s) seront prévenus.', [event.registeredCount])
+          : tr('Cette action est définitive.'),
+      action: tr('Supprimer'),
     );
     if (!ok || !context.mounted) return;
     await runAction(
@@ -144,7 +155,7 @@ class _EventCard extends StatelessWidget {
           type: 'evenement',
         );
       },
-      success: 'Événement supprimé.',
+      success: tr('Événement supprimé.'),
     );
   }
 
@@ -155,12 +166,12 @@ class _EventCard extends StatelessWidget {
       builder: (_) => StreamBuilder<List<EventRegistration>>(
         stream: service.watchParticipants(event.id),
         builder: (context, snapshot) {
-          final people = snapshot.data ?? const <EventRegistration>[];
+          final people = snapshot.data ?? <EventRegistration>[];
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
               Text(
-                'Inscrits (${people.length})',
+                tr('Inscrits ({0})', [people.length]),
                 style:
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
@@ -208,7 +219,7 @@ class _EventCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      DateFormat('MMM', 'fr_FR').format(event.date),
+                      DateFormat('MMM', dateLocale).format(event.date),
                       style: TextStyle(
                         fontSize: 11,
                         color: colors.onPrimaryContainer,
@@ -245,7 +256,8 @@ class _EventCard extends StatelessWidget {
           Text(event.description),
           const SizedBox(height: 8),
           Text(
-            '${event.registeredCount} / ${event.capacity} places réservées',
+            tr('{0} / {1} places réservées',
+                [event.registeredCount, event.capacity]),
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -254,16 +266,16 @@ class _EventCard extends StatelessWidget {
             runSpacing: 8,
             children: [
               if (past)
-                const StatusBadge('Terminé', Color(0xFF5B6B7B))
+                StatusBadge(tr('Terminé'), const Color(0xFF5B6B7B))
               else if (registered && member != null)
                 OutlinedButton.icon(
                   onPressed: () => runAction(
                     context,
                     () => service.unregister(event, member.id),
-                    success: 'Inscription annulée.',
+                    success: tr('Inscription annulée.'),
                   ),
                   icon: const Icon(Icons.check_circle_rounded),
-                  label: const Text('Inscrit · Se désinscrire'),
+                  label: Text(tr('Inscrit · Se désinscrire')),
                 )
               else if (member != null)
                 FilledButton(
@@ -272,30 +284,30 @@ class _EventCard extends StatelessWidget {
                       : () => runAction(
                             context,
                             () => service.register(event, member),
-                            success: 'Inscription confirmée !',
+                            success: tr('Inscription confirmée !'),
                           ),
                   child: Text(
                     event.isFull
-                        ? 'Complet'
+                        ? tr('Complet')
                         : auth.isActive
-                            ? 'S’inscrire'
-                            : 'Réservé aux membres',
+                            ? tr('S’inscrire')
+                            : tr('Réservé aux membres'),
                   ),
                 ),
               if (auth.isStaff) ...[
                 IconButton(
-                  tooltip: 'Inscrits',
+                  tooltip: tr('Inscrits'),
                   onPressed: () => _showParticipants(context),
                   icon: const Icon(Icons.groups_outlined),
                 ),
                 IconButton(
-                  tooltip: 'Modifier',
+                  tooltip: tr('Modifier'),
                   onPressed: () =>
                       push<void>(context, EventFormPage(event: event)),
                   icon: const Icon(Icons.edit_outlined),
                 ),
                 IconButton(
-                  tooltip: 'Supprimer',
+                  tooltip: tr('Supprimer'),
                   onPressed: () => _delete(context),
                   icon: const Icon(Icons.delete_outline_rounded),
                 ),

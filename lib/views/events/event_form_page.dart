@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/notification_service.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/common.dart';
+import '../../utils/i18n.dart';
 
 class EventFormPage extends StatefulWidget {
   final LibraryEvent? event;
@@ -67,7 +68,7 @@ class _EventFormPageState extends State<EventFormPage> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (!_date.isAfter(DateTime.now())) {
-      showMessage(context, 'Choisis une date dans le futur.');
+      showMessage(context, tr('Choisis une date dans le futur.'));
       return;
     }
     final service = context.read<EventsProvider>().service;
@@ -101,7 +102,7 @@ class _EventFormPageState extends State<EventFormPage> {
           );
         }
       },
-      success: 'Événement enregistré.',
+      success: tr('Événement enregistré.'),
     );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -116,7 +117,9 @@ class _EventFormPageState extends State<EventFormPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.event == null ? 'Nouvel événement' : 'Modifier l’événement',
+          widget.event == null
+              ? tr('Nouvel événement')
+              : tr('Modifier l’événement'),
         ),
       ),
       body: Form(
@@ -125,29 +128,29 @@ class _EventFormPageState extends State<EventFormPage> {
           children: [
             TextFormField(
               controller: _title,
-              decoration: const InputDecoration(labelText: 'Titre'),
+              decoration: InputDecoration(labelText: tr('Titre')),
               validator: requiredField,
             ),
             gap,
             TextFormField(
               controller: _description,
               maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Description'),
+              decoration: InputDecoration(labelText: tr('Description')),
               validator: requiredField,
             ),
             gap,
             TextFormField(
               controller: _location,
-              decoration: const InputDecoration(labelText: 'Lieu'),
+              decoration: InputDecoration(labelText: tr('Lieu')),
               validator: requiredField,
             ),
             gap,
             TextFormField(
               controller: _capacity,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Nombre de places'),
+              decoration: InputDecoration(labelText: tr('Nombre de places')),
               validator: (value) => (int.tryParse(value ?? '') ?? 0) < 1
-                  ? 'Saisis un nombre supérieur à zéro.'
+                  ? tr('Saisis un nombre supérieur à zéro.')
                   : null,
             ),
             gap,
@@ -159,14 +162,14 @@ class _EventFormPageState extends State<EventFormPage> {
             if (widget.event == null)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Inviter tous les membres actifs'),
+                title: Text(tr('Inviter tous les membres actifs')),
                 value: _invite,
                 onChanged: (value) => setState(() => _invite = value),
               ),
             gap,
             FilledButton(
               onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Enregistrement…' : 'Enregistrer'),
+              child: Text(_saving ? tr('Enregistrement…') : tr('Enregistrer')),
             ),
           ],
         ),

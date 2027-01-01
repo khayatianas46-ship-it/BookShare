@@ -5,18 +5,21 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../models/models.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/file_service.dart';
+import '../../services/library_forms.dart';
+import '../../services/pdf_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/formatters.dart';
 import '../../utils/library_exception.dart';
 import '../../widgets/common.dart';
+import '../../utils/i18n.dart';
 
 Future<void> openLink(String url) async {
   final uri = Uri.tryParse(url);
   if (uri == null || !(uri.isScheme('https') || uri.isScheme('http'))) {
-    throw const LibraryException('Ce lien n’est pas valide.');
+    throw LibraryException(tr('Ce lien n’est pas valide.'));
   }
   if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-    throw const LibraryException('Impossible d’ouvrir ce lien.');
+    throw LibraryException(tr('Impossible d’ouvrir ce lien.'));
   }
 }
 
@@ -38,9 +41,9 @@ class _DocumentsPageState extends State<DocumentsPage> {
         if (file == null || !mounted) return;
         final title = await askText(
           context,
-          title: 'Titre du document',
-          hint: 'Ex. Règlement intérieur',
-          action: 'Ajouter',
+          title: tr('Titre du document'),
+          hint: tr('Ex. Règlement intérieur'),
+          action: tr('Ajouter'),
         );
         if (title == null) return;
         final (url, path) = await _service.upload(file, 'documents');
@@ -50,20 +53,20 @@ class _DocumentsPageState extends State<DocumentsPage> {
   Future<void> _addLink() => runAction(context, () async {
         final title = await askText(
           context,
-          title: 'Titre du document',
-          hint: 'Ex. Règlement intérieur',
-          action: 'Suivant',
+          title: tr('Titre du document'),
+          hint: tr('Ex. Règlement intérieur'),
+          action: tr('Suivant'),
         );
         if (title == null || !mounted) return;
         final url = await askText(
           context,
-          title: 'Lien du document',
+          title: tr('Lien du document'),
           hint: 'https://…',
-          action: 'Ajouter',
+          action: tr('Ajouter'),
         );
         if (url == null) return;
         if (!url.startsWith('https://')) {
-          throw const LibraryException('Le lien doit commencer par https://');
+          throw LibraryException(tr('Le lien doit commencer par https://'));
         }
         await _service.addDocument(title, url);
       });
@@ -71,14 +74,14 @@ class _DocumentsPageState extends State<DocumentsPage> {
   Future<void> _delete(LibraryDocument document) async {
     final ok = await confirm(
       context,
-      'Supprimer « ${document.title} » ?',
-      action: 'Supprimer',
+      tr('Supprimer « {0} » ?', [document.title]),
+      action: tr('Supprimer'),
     );
     if (!ok || !mounted) return;
     await runAction(
       context,
       () => _service.deleteDocument(document),
-      success: 'Document supprimé.',
+      success: tr('Document supprimé.'),
     );
   }
 
@@ -86,13 +89,29 @@ class _DocumentsPageState extends State<DocumentsPage> {
   Widget build(BuildContext context) {
     final staff = context.watch<AppAuthProvider>().isStaff;
     return Scaffold(
-      appBar: AppBar(title: const Text('Documents')),
+      appBar: AppBar(title: Text(tr('Documents'))),
       body: StreamBuilder<List<LibraryDocument>>(
         stream: _documents,
         builder: (context, snapshot) {
-          final documents = snapshot.data ?? const <LibraryDocument>[];
+          final documents = snapshot.data ?? <LibraryDocument>[];
           return CenteredList(
             children: [
+              SectionTitle(tr('Documents de la bibliothèque')),
+              for (final form in libraryForms)
+                Panel(
+                  padding: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: const Icon(Icons.picture_as_pdf_outlined),
+                    title: Text(tr(form.title)),
+                    subtitle: Text(tr('PDF à lire ou à imprimer')),
+                    trailing: const Icon(Icons.download_rounded),
+                    onTap: () => runAction(
+                      context,
+                      () => context.read<PdfService>().shareForm(form),
+                    ),
+                  ),
+                ),
+              SectionTitle(tr('Ajoutés par l’équipe')),
               if (staff)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
@@ -103,12 +122,12 @@ class _DocumentsPageState extends State<DocumentsPage> {
                       FilledButton.icon(
                         onPressed: _addFile,
                         icon: const Icon(Icons.upload_file_rounded),
-                        label: const Text('Envoyer un fichier'),
+                        label: Text(tr('Envoyer un fichier')),
                       ),
                       OutlinedButton.icon(
                         onPressed: _addLink,
                         icon: const Icon(Icons.link_rounded),
-                        label: const Text('Ajouter un lien'),
+                        label: Text(tr('Ajouter un lien')),
                       ),
                     ],
                   ),
@@ -116,10 +135,10 @@ class _DocumentsPageState extends State<DocumentsPage> {
               if (snapshot.hasError)
                 Text(errorMessage(snapshot.error!))
               else if (snapshot.hasData && documents.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.folder_open_rounded,
-                  title: 'Aucun document',
-                  message: 'Le règlement et les formulaires seront ici.',
+                  title: tr('Aucun document'),
+                  message: tr('Le règlement et les formulaires seront ici.'),
                 ),
               for (final document in documents)
                 Panel(
@@ -132,7 +151,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
                         runAction(context, () => openLink(document.url)),
                     trailing: staff
                         ? IconButton(
-                            tooltip: 'Supprimer',
+                            tooltip: tr('Supprimer'),
                             icon: const Icon(Icons.delete_outline_rounded),
                             onPressed: () => _delete(document),
                           )
