@@ -1,16 +1,68 @@
-# devmob_bookshare
+# BookShare
 
-A new Flutter project.
+Application Flutter de gestion d'une bibliothèque de quartier : catalogue,
+prêts, réservations, événements et messagerie. Projet DEVMOB n° 15.
 
-## Getting Started
+## Installation
 
-This project is a starting point for a Flutter application.
+Projet prévu pour Flutter 3.13 (Dart 3.1).
 
-A few resources to get you started if this is your first Flutter project:
+1. `flutter pub get`
+2. **Android** : dans la console Firebase, ajouter une application Android
+   `com.example.devmob_bookshare`, puis placer `google-services.json` dans
+   `android/app/`.
+3. **Authentication** : activer E-mail/Mot de passe, et Google si souhaité.
+   Pour Google sur Android, ajouter l'empreinte SHA-1 de l'application.
+4. **Firestore** : copier `firestore.rules` dans l'onglet Règles et publier.
+5. **Storage** (facultatif) : l'activer et publier `storage.rules`. Sans
+   Storage, les couvertures et les documents s'ajoutent par lien.
+6. `flutter run`
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+### Premier bibliothécaire
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Créer un compte dans l'application, puis dans Firestore, `users` > ce compte,
+mettre `role` à `admin`. L'icône de l'espace bibliothécaire apparaît en haut à
+droite. Dans Catalogue, « Importer les exemples » ajoute dix livres.
+
+## Rôles
+
+| Rôle | Droits |
+| --- | --- |
+| Visiteur | Aperçu du catalogue (8 livres sans compte), demande d'adhésion |
+| Membre actif | Emprunts, réservations, avis, événements, messagerie |
+| Bénévole | Catalogue, prêts, retours, adhésions, événements, modération |
+| Bibliothécaire (`admin`) | Comme un bénévole, plus la gestion des droits |
+
+## Architecture
+
+MVC avec Provider :
+
+- `models/` : données (livre, membre, prêt, réservation, événement, message)
+- `services/` : accès à Firebase, PDF, scan, statistiques
+- `providers/` : état de l'application, relié au compte connecté
+- `views/` : écrans, un dossier par fonction
+- `widgets/` et `utils/` : composants communs, thème, réglages
+
+Les règles de la bibliothèque (durée d'un prêt, pénalité…) se changent dans
+`lib/utils/constants.dart`.
+
+## Fonctionnement d'un prêt
+
+1. Le membre demande un livre disponible.
+2. Un bénévole valide la demande, ou scanne le livre au comptoir.
+3. Au retour, le livre est mis de côté pour le premier de la file d'attente,
+   sinon il revient en rayon.
+
+Les stocks changent dans des transactions Firestore.
+
+## Notifications
+
+Elles s'affichent en temps réel dans l'application. Pour les recevoir quand
+l'application est fermée, déployer `functions/` (forfait Blaze) avec
+`firebase deploy --only functions`, ou envoyer un message au sujet `bookshare`
+depuis Firebase Cloud Messaging.
+
+## Tests et APK
+
+    flutter test
+    flutter build apk --release
