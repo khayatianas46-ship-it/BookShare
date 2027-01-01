@@ -57,8 +57,10 @@ Les stocks changent dans des transactions Firestore.
 
 ## Notifications
 
-Elles s'affichent en temps réel dans l'application. Pour les recevoir quand
-l'application est fermée, déployer `functions/` (forfait Blaze) avec
+Elles s'affichent en temps réel dans l'application. Sur mobile, les rappels de
+retour sont aussi programmés sur le téléphone (`ReminderService`) et arrivent
+même si l'application est fermée, sans forfait payant. Pour recevoir les autres
+quand l'application est fermée, déployer `functions/` (forfait Blaze) avec
 `firebase deploy --only functions`, ou envoyer un message au sujet `bookshare`
 depuis Firebase Cloud Messaging.
 
