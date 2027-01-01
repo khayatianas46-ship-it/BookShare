@@ -62,7 +62,34 @@ l'application est fermée, déployer `functions/` (forfait Blaze) avec
 `firebase deploy --only functions`, ou envoyer un message au sujet `bookshare`
 depuis Firebase Cloud Messaging.
 
+## Langues
+
+L'application existe en français et en anglais (Profil > Apparence et langue).
+Les textes sont écrits en français dans le code avec `tr('…')` ; leur
+traduction est dans `lib/l10n/en.dart`. Un test signale les oublis. Les
+notifications enregistrées dans Firestore restent rédigées en français.
+
+## Clubs de lecture
+
+Profil > Clubs de lecture : un membre actif crée un groupe, d'autres le
+rejoignent, et tous complètent la même liste de livres. Après une mise à jour,
+republier `firestore.rules`, sinon les clubs sont refusés par Firebase.
+
+## Documents
+
+Le règlement, le formulaire d'adhésion et la fiche de prêt sont générés en PDF
+par l'application. Leurs textes sont des modèles à adapter dans
+`lib/services/library_forms.dart`.
+
+## Maquette
+
+Ouvrir `BookShare_Maquettes_Figma/prototype.html` dans un navigateur pour
+parcourir la maquette. Les mêmes écrans SVG s'importent dans Figma.
+
 ## Tests et APK
 
     flutter test
     flutter build apk --release
+
+Les tests utilisent une base Firestore simulée. Ils ne vérifient pas les règles
+de sécurité, à contrôler dans la console Firebase.

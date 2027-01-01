@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BookShare · Maquette interactive</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+         background: #E4EAF1; font-family: Inter, Arial, sans-serif; color: #142D4E; }
+  main { text-align: center; padding: 16px; }
+  #phone { position: relative; width: 393px; height: 852px; margin: 12px auto;
+           border-radius: 36px; overflow: hidden; box-shadow: 0 18px 50px #142D4E40; }
+  #phone img { display: block; width: 393px; height: 852px; }
+  #phone a { position: absolute; border-radius: 12px; }
+  #phone a:focus-visible, .show #phone a { outline: 2px solid #245B91; background: #245B9122; }
+  label { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <strong id="title" aria-live="polite"></strong>
+  <div id="phone"></div>
+  <label><input type="checkbox" id="hints"> Montrer les zones cliquables</label>
+</main>
+<script>
+// Zones : [x, y, largeur, hauteur, écran cible, description]
+const screens = {
+  accueil: ['01_accueil.svg', 'Accueil', [
+    [24, 332, 164, 178, 'livre', 'Voir Le Petit Prince'],
+    [205, 332, 164, 178, 'livre', 'Voir L’Alchimiste'],
+    [24, 564, 345, 94, 'livre', 'Voir Les Fleurs du mal'],
+    [329, 15, 38, 38, 'ajout', 'Espace bibliothécaire : ajouter un livre'],
+  ]],
+  livre: ['02_fiche_livre.svg', 'Fiche livre', [
+    [20, 74, 180, 28, 'accueil', 'Retour au catalogue'],
+    [24, 670, 345, 50, 'reservation', 'Réserver ce livre'],
+  ]],
+  emprunts: ['03_emprunts.svg', 'Emprunts', [
+    [24, 198, 345, 132, 'livre', 'Voir Le Petit Prince'],
+    [24, 345, 345, 132, 'livre', 'Voir L’Alchimiste'],
+    [24, 545, 345, 78, 'messages', 'Contacter un bénévole'],
+  ]],
+  reservation: ['04_reservation.svg', 'Réservation', [
+    [24, 620, 345, 52, 'emprunts', 'Confirmer la réservation'],
+    [24, 687, 345, 44, 'livre', 'Annuler'],
+  ]],
+  evenements: ['05_evenements.svg', 'Événements', []],
+  ajout: ['06_admin_ajout_livre.svg', 'Ajouter un livre (admin)', [
+    [24, 683, 345, 48, 'accueil', 'Enregistrer le livre'],
+  ]],
+  messages: ['07_messagerie.svg', 'Messagerie', []],
+};
+// Barre du bas. L'écran Profil n'existe pas encore dans la maquette.
+const tabs = [[0, 'accueil', 'Catalogue'], [78, 'emprunts', 'Emprunts'],
+  [156, 'evenements', 'Événements'], [234, 'messages', 'Messages']];
+
+const phone = document.getElementById('phone');
+function show() {
+  const [file, title, zones] = screens[location.hash.slice(1)] || screens.accueil;
+  document.getElementById('title').textContent = title;
+  phone.replaceChildren();
+  const img = new Image(393, 852);
+  img.src = file; img.alt = 'Maquette : ' + title;
+  phone.append(img);
+  for (const [x, y, w, h, to, text] of
+      [...zones, ...tabs.map(([x, to, t]) => [x, 780, 78, 72, to, t])]) {
+    const a = document.createElement('a');
+    a.href = '#' + to; a.title = text; a.setAttribute('aria-label', text);
+    a.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+    phone.append(a);
+  }
+}
+document.getElementById('hints').onchange = (e) =>
+  document.body.classList.toggle('show', e.target.checked);
+addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
