@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:intl/intl.dart';
 
+import 'i18n.dart';
+
 /// Lit une date Firestore. Renvoie null si le champ est absent.
 DateTime? readDate(Object? value) {
   if (value is Timestamp) return value.toDate();
@@ -18,11 +20,16 @@ List<String> readStrings(Object? value) =>
     value is Iterable ? value.map((e) => e.toString()).toList() : <String>[];
 
 String formatDate(DateTime? date) =>
-    date == null ? '—' : DateFormat('d MMM yyyy', 'fr_FR').format(date);
+    date == null ? '—' : DateFormat('d MMM yyyy', dateLocale).format(date);
 
 String formatDateTime(DateTime? date) => date == null
     ? '—'
-    : DateFormat("EEE d MMM yyyy 'à' HH:mm", 'fr_FR').format(date);
+    : DateFormat(
+            appLanguage == 'en'
+                ? "EEE, MMM d yyyy 'at' HH:mm"
+                : "EEE d MMM yyyy 'à' HH:mm",
+            dateLocale)
+        .format(date);
 
 /// Heure si c'est aujourd'hui, sinon la date courte.
 String formatShort(DateTime date, {DateTime? now}) {
@@ -30,7 +37,7 @@ String formatShort(DateTime date, {DateTime? now}) {
   final sameDay = date.year == today.year &&
       date.month == today.month &&
       date.day == today.day;
-  return DateFormat(sameDay ? 'HH:mm' : 'd MMM', 'fr_FR').format(date);
+  return DateFormat(sameDay ? 'HH:mm' : 'd MMM', dateLocale).format(date);
 }
 
 String initials(String name) {

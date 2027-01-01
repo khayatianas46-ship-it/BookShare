@@ -17,8 +17,7 @@ ThemeData buildTheme(Color seed, Brightness brightness) {
   final scheme = dark
       ? base.copyWith(surface: const Color(0xFF1A2430))
       : base.copyWith(primary: seed, surface: Colors.white);
-  final background =
-      dark ? const Color(0xFF0F1720) : const Color(0xFFF5F7FA);
+  final background = dark ? const Color(0xFF0F1720) : const Color(0xFFF5F7FA);
   final titleColor = dark ? Colors.white : navy;
   final radius = BorderRadius.circular(14);
 
