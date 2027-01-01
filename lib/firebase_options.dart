@@ -5,15 +5,10 @@ import 'package:flutter/foundation.dart'
     show kIsWeb;
 
 class DefaultFirebaseOptions {
-  static FirebaseOptions get currentPlatform {
-    if (kIsWeb) {
-      return web;
-    }
-
-    throw UnsupportedError(
-      'Firebase n’est pas encore configuré pour cette plateforme.',
-    );
-  }
+  /// Sur le web, la configuration vient de ce fichier.
+  /// Sur Android / iOS, elle vient de google-services.json /
+  /// GoogleService-Info.plist : on renvoie donc null.
+  static FirebaseOptions? get currentPlatform => kIsWeb ? web : null;
 
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyCW-f97jSpxlCwNHR0DFfbDqxW8CumqUy8',
