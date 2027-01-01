@@ -196,6 +196,37 @@ service cloud.firestore {
       }
     }
 
+    // ---------- Clubs de lecture ----------
+    match /clubs/{id} {
+      allow read: if signedIn();
+      allow create: if isActive()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.bookIds == []
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.description.size() <= 300;
+      allow update: if isActive() && (joinOrLeave() || editList());
+      allow delete: if isStaff()
+        || (notSuspended() && resource.data.ownerId == request.auth.uid);
+
+      // On n'ajoute et on ne retire que soi-même. Le créateur reste membre.
+      function joinOrLeave() {
+        let before = resource.data.memberIds.toSet();
+        let after = request.resource.data.memberIds.toSet();
+        return changed().hasOnly(['memberIds'])
+          && before.difference(after).union(after.difference(before))
+              .hasOnly([request.auth.uid])
+          && after.hasAll([resource.data.ownerId]);
+      }
+      function editList() {
+        return changed().hasOnly(['bookIds'])
+          && request.auth.uid in resource.data.memberIds
+          && request.resource.data.bookIds.size() <= 50;
+      }
+    }
+
     // ---------- Documents et signalements ----------
     match /documents/{id} {
       allow read: if signedIn();
