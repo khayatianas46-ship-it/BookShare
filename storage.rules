@@ -3,7 +3,8 @@ service firebase.storage {
   match /b/{bucket}/o {
     function isStaff() {
       let user = firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
-      return user.role in ['benevole', 'admin'];
+      return user.role in ['benevole', 'admin']
+        && !('status' in user && user.status == 'suspendu');
     }
     function validImage() {
       return request.resource.size <= 5 * 1024 * 1024
