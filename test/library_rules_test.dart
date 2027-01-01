@@ -1,9 +1,11 @@
 import 'package:devmob_bookshare/models/models.dart';
 import 'package:devmob_bookshare/services/file_service.dart';
 import 'package:devmob_bookshare/services/pdf_service.dart';
+import 'package:devmob_bookshare/services/reminder_service.dart';
 import 'package:devmob_bookshare/services/scan_service.dart';
 import 'package:devmob_bookshare/services/stats_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 Book book(String id, {String category = 'Romans', int copies = 1}) => Book(
       id: id,
@@ -160,5 +162,25 @@ void main() {
     expect(suspended.isActive, isFalse);
     expect(active.isActive, isTrue);
     expect(active.isStaff, isFalse);
+  });
+
+  test('rappels programmés avant la date de retour et le lendemain', () async {
+    await initializeDateFormatting('fr_FR');
+    List<DateTime> dates(Loan loan) =>
+        plannedReminders([loan], now).map((r) => r.at).toList();
+    expect(
+      dates(loan('a', dueAt: DateTime(2027, 1, 20, 15))),
+      [DateTime(2027, 1, 18, 9), DateTime(2027, 1, 21, 9)],
+    );
+    // Trop tard pour prévenir avant : il reste le rappel de retard.
+    expect(
+      dates(loan('a', dueAt: DateTime(2027, 1, 8))),
+      [DateTime(2027, 1, 9, 9)],
+    );
+    expect(dates(loan('a', dueAt: DateTime(2027, 1, 2))), isEmpty);
+    expect(
+      dates(loan('a', status: 'rendu', dueAt: DateTime(2027, 1, 20))),
+      isEmpty,
+    );
   });
 }
