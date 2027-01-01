@@ -1,0 +1,242 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Fonctions communes ----------
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function notSuspended() {
+      return signedIn() && me().get('status', 'visiteur') != 'suspendu';
+    }
+    function isStaff() {
+      return notSuspended() && me().get('role', 'membre') in ['benevole', 'admin'];
+    }
+    function isAdmin() {
+      return notSuspended() && me().get('role', 'membre') == 'admin';
+    }
+    function isActive() {
+      return isStaff() || (signedIn() && me().get('status', 'visiteur') == 'actif');
+    }
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // ---------- Membres ----------
+    match /users/{uid} {
+      allow read: if isMe(uid) || isStaff();
+      allow create: if isMe(uid)
+        && request.resource.data.role == 'membre'
+        && request.resource.data.status == 'visiteur';
+      // Un membre ne peut ni changer son rôle, ni valider sa propre adhésion.
+      allow update: if (isMe(uid) && !changed().hasAny(['role', 'status', 'uid']))
+        || (isMe(uid) && !changed().hasAny(['role', 'uid'])
+            && resource.data.get('status', 'visiteur') in ['visiteur', 'refuse']
+            && request.resource.data.status == 'en_attente')
+        || (isStaff() && !isMe(uid) && changed().hasOnly(['status'])
+            && resource.data.get('role', 'membre') == 'membre')
+        || (isAdmin() && !isMe(uid) && changed().hasOnly(['status', 'role']));
+
+      match /notifications/{id} {
+        allow read, delete: if isMe(uid);
+        allow create: if isMe(uid) || isStaff();
+        allow update: if isMe(uid) && changed().hasOnly(['read']);
+      }
+    }
+
+    // Annuaire : nom seulement.
+    match /directory/{uid} {
+      allow read: if signedIn();
+      allow write: if isMe(uid) && request.resource.data.keys().hasOnly(['name']);
+    }
+
+    // ---------- Catalogue ----------
+    match /books/{bookId} {
+      allow get: if true;
+      // Visiteur : catalogue limité à 8 livres.
+      allow list: if signedIn() || request.query.limit <= 8;
+      allow create, delete: if isStaff();
+      allow update: if isStaff()
+        || (isActive() && changed().hasOnly(['waitingCount']) && queueMove(bookId));
+
+      // La file ne bouge que si la réservation change dans la même transaction.
+      function queueMove(book) {
+        let path = /databases/$(database)/documents/reservations/$(book + '_' + request.auth.uid);
+        let before = exists(path) ? get(path).data.status : 'aucune';
+        let after = getAfter(path).data.status;
+        let delta = request.resource.data.waitingCount - resource.data.waitingCount;
+        return (delta == 1 && !(before in ['en_attente', 'disponible']) && after == 'en_attente')
+          || (delta == -1 && before == 'en_attente' && after == 'annulee');
+      }
+
+      match /reviews/{uid} {
+        allow read: if true;
+        allow create, update: if isMe(uid) && isActive()
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5
+          && request.resource.data.comment.size() <= 300;
+        allow delete: if isMe(uid) || isStaff();
+      }
+    }
+
+    // ---------- Prêts ----------
+    match /loans/{id} {
+      allow read: if isStaff() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isStaff()
+        || (isActive()
+            && request.resource.data.userId == request.auth.uid
+            && request.resource.data.status == 'demande'
+            && request.resource.data.renewCount == 0
+            && request.resource.data.penalty == 0
+            && !request.resource.data.keys().hasAny(['borrowedAt', 'dueAt', 'returnedAt']));
+      allow update: if isStaff()
+        || (notSuspended() && resource.data.userId == request.auth.uid
+            && (cancelRequest() || askReturn() || renew()));
+
+      function cancelRequest() {
+        return changed().hasOnly(['status'])
+          && resource.data.status == 'demande'
+          && request.resource.data.status == 'annule';
+      }
+      function askReturn() {
+        return changed().hasOnly(['status'])
+          && resource.data.status == 'en_cours'
+          && request.resource.data.status == 'retour_demande';
+      }
+      // Une seule prolongation de 14 jours, si personne n'attend le livre.
+      function renew() {
+        return changed().hasOnly(['dueAt', 'renewCount'])
+          && resource.data.status == 'en_cours'
+          && resource.data.renewCount == 0
+          && request.resource.data.renewCount == 1
+          && request.resource.data.dueAt > resource.data.dueAt
+          && request.resource.data.dueAt <= resource.data.dueAt + duration.value(14, 'd')
+          && get(/databases/$(database)/documents/books/$(resource.data.bookId)).data.waitingCount == 0;
+      }
+    }
+
+    // ---------- Réservations ----------
+    match /reservations/{id} {
+      allow get: if isStaff()
+        || (signedIn() && (resource == null || resource.data.userId == request.auth.uid));
+      allow list: if isStaff() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isActive() && ownWaiting();
+      allow update: if isStaff()
+        || (isActive() && resource.data.userId == request.auth.uid
+            && ((ownWaiting() && resource.data.status in ['terminee', 'annulee', 'refusee'])
+                || (changed().hasOnly(['status'])
+                    && resource.data.status == 'en_attente'
+                    && request.resource.data.status == 'annulee')));
+
+      function ownWaiting() {
+        return request.resource.data.userId == request.auth.uid
+          && request.resource.data.status == 'en_attente'
+          && id == request.resource.data.bookId + '_' + request.auth.uid;
+      }
+    }
+
+    // ---------- Événements ----------
+    match /events/{eventId} {
+      allow read: if signedIn();
+      allow create, delete: if isStaff();
+      allow update: if isStaff()
+        || (isActive() && changed().hasOnly(['registeredCount']) && seatMove(eventId));
+
+      function seatMove(event) {
+        let path = /databases/$(database)/documents/eventRegistrations/$(event + '_' + request.auth.uid);
+        let delta = request.resource.data.registeredCount - resource.data.registeredCount;
+        return (delta == 1 && !exists(path) && existsAfter(path)
+                && request.resource.data.registeredCount <= resource.data.capacity)
+          || (delta == -1 && exists(path) && !existsAfter(path));
+      }
+    }
+    match /eventRegistrations/{id} {
+      allow get: if isStaff()
+        || (signedIn() && (resource == null || resource.data.userId == request.auth.uid));
+      allow list: if isStaff() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isActive()
+        && request.resource.data.userId == request.auth.uid
+        && id == request.resource.data.eventId + '_' + request.auth.uid;
+      allow delete: if isStaff()
+        || (signedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    // ---------- Messagerie ----------
+    match /conversations/{id} {
+      function takesPart(data) {
+        return request.auth.uid in data.participants
+          || (data.type == 'support' && isStaff());
+      }
+      allow get: if signedIn() && (resource == null || takesPart(resource.data));
+      allow list: if signedIn() && takesPart(resource.data);
+      allow create: if notSuspended() && takesPart(request.resource.data)
+        && (request.resource.data.type == 'support'
+            ? id == 'support_' + request.resource.data.participants[0]
+              && request.resource.data.participants.size() == 1
+            : isActive() && request.resource.data.type == 'direct'
+              && request.resource.data.participants.size() == 2);
+      allow update: if notSuspended() && takesPart(resource.data)
+        && changed().hasOnly(['lastMessage', 'updatedAt', 'unreadFor']);
+
+      match /messages/{messageId} {
+        function parent() {
+          return get(/databases/$(database)/documents/conversations/$(id)).data;
+        }
+        allow read: if signedIn() && takesPart(parent());
+        allow create: if notSuspended() && takesPart(parent())
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000;
+        allow delete: if isStaff()
+          || (signedIn() && resource.data.senderId == request.auth.uid);
+      }
+    }
+
+    // ---------- Clubs de lecture ----------
+    match /clubs/{id} {
+      allow read: if signedIn();
+      allow create: if isActive()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.bookIds == []
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.description.size() <= 300;
+      allow update: if isActive() && (joinOrLeave() || editList());
+      allow delete: if isStaff()
+        || (notSuspended() && resource.data.ownerId == request.auth.uid);
+
+      // On n'ajoute et on ne retire que soi-même. Le créateur reste membre.
+      function joinOrLeave() {
+        let before = resource.data.memberIds.toSet();
+        let after = request.resource.data.memberIds.toSet();
+        return changed().hasOnly(['memberIds'])
+          && before.difference(after).union(after.difference(before))
+              .hasOnly([request.auth.uid])
+          && after.hasAll([resource.data.ownerId]);
+      }
+      function editList() {
+        return changed().hasOnly(['bookIds'])
+          && request.auth.uid in resource.data.memberIds
+          && request.resource.data.bookIds.size() <= 50;
+      }
+    }
+
+    // ---------- Documents et signalements ----------
+    match /documents/{id} {
+      allow read: if signedIn();
+      allow write: if isStaff();
+    }
+    match /reports/{id} {
+      allow read, delete: if isStaff();
+      allow create: if notSuspended()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.type in ['livre', 'message', 'avis'];
+    }
+  }
+}

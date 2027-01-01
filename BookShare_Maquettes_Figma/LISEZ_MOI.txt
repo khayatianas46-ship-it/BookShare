@@ -1,0 +1,23 @@
+BOOKSHARE — MAQUETTES FIGMA
+
+7 écrans SVG, format mobile 393 × 852 px :
+01 Accueil
+02 Fiche livre
+03 Emprunts
+04 Réservation
+05 Événements
+06 Ajout de livre (Admin)
+07 Messagerie
+
+IMPORT DANS FIGMA
+1. Décompressez le ZIP.
+2. Ouvrez votre fichier Figma BookShare.
+3. Glissez-déposez chaque fichier SVG sur la page Figma.
+4. Les SVG sont des éléments vectoriels. Faites clic droit > Ungroup
+   (répétez si nécessaire) pour modifier les textes, formes et couleurs.
+
+À SAVOIR
+- Maquettes statiques : les boutons ne sont pas encore interactifs.
+- Les données et noms affichés sont des exemples de maquette.
+- Le profil et la connexion pourront être ajoutés ensuite comme écrans complémentaires.
+- La maquette sera ensuite adaptée au code Flutter et aux fonctionnalités Firebase.
