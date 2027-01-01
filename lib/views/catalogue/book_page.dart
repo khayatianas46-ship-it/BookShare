@@ -29,7 +29,8 @@ class BookPage extends StatelessWidget {
       title: tr('Signaler un livre endommagé'),
       hint: tr('Décris le problème (page déchirée, tache…)'),
     );
-    if (details == null || !context.mounted) return;
+    if (details == null) return;
+    if (!context.mounted) return;
     await runAction(
       context,
       () => service.report(

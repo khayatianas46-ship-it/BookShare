@@ -27,7 +27,8 @@ class _ReviewsSectionState extends State<ReviewsSection> {
       context: context,
       builder: (_) => _ReviewDialog(initial: mine),
     );
-    if (result == null || !mounted) return;
+    if (result == null) return;
+    if (!mounted) return;
     await runAction(
       context,
       () => service.saveReview(widget.book.id, member, result.$1, result.$2),

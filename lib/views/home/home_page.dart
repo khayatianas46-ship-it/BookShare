@@ -20,7 +20,8 @@ class HomePage extends StatelessWidget {
 
   Future<void> _scan(BuildContext context) async {
     final code = await push<String>(context, const ScanPage());
-    if (code == null || !context.mounted) return;
+    if (code == null) return;
+    if (!context.mounted) return;
     final book = findScannedBook(code, context.read<CatalogueProvider>().books);
     if (book == null) {
       showMessage(context, tr('Ce livre n’est pas dans le catalogue.'));

@@ -294,7 +294,8 @@ class _Reservations extends StatelessWidget {
                         message: tr('Tu perdras ta place dans la file.'),
                         action: tr('Annuler la réservation'),
                       );
-                      if (!ok || !context.mounted) return;
+                      if (!ok) return;
+                      if (!context.mounted) return;
                       await runAction(
                         context,
                         () => service.cancelReservation(item),

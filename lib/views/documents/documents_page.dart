@@ -38,7 +38,8 @@ class _DocumentsPageState extends State<DocumentsPage> {
 
   Future<void> _addFile() => runAction(context, () async {
         final file = await _service.pick(LibraryConfig.documentExtensions);
-        if (file == null || !mounted) return;
+        if (file == null) return;
+        if (!mounted) return;
         final title = await askText(
           context,
           title: tr('Titre du document'),
@@ -57,7 +58,8 @@ class _DocumentsPageState extends State<DocumentsPage> {
           hint: tr('Ex. Règlement intérieur'),
           action: tr('Suivant'),
         );
-        if (title == null || !mounted) return;
+        if (title == null) return;
+        if (!mounted) return;
         final url = await askText(
           context,
           title: tr('Lien du document'),
@@ -77,7 +79,8 @@ class _DocumentsPageState extends State<DocumentsPage> {
       tr('Supprimer « {0} » ?', [document.title]),
       action: tr('Supprimer'),
     );
-    if (!ok || !mounted) return;
+    if (!ok) return;
+    if (!mounted) return;
     await runAction(
       context,
       () => _service.deleteDocument(document),

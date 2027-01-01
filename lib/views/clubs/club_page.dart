@@ -32,7 +32,8 @@ class ClubPage extends StatelessWidget {
         .where((b) => !club.bookIds.contains(b.id))
         .toList();
     final book = await push<Book>(context, _BookPicker(books));
-    if (book == null || !context.mounted) return;
+    if (book == null) return;
+    if (!context.mounted) return;
     await runAction(
       context,
       () => service.addBook(club.id, book.id),
@@ -48,7 +49,8 @@ class ClubPage extends StatelessWidget {
       message: tr('Cette action est définitive.'),
       action: tr('Supprimer'),
     );
-    if (!ok || !context.mounted) return;
+    if (!ok) return;
+    if (!context.mounted) return;
     final done = await runAction(
       context,
       () => service.delete(club.id),

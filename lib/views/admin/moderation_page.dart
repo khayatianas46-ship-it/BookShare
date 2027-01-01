@@ -24,7 +24,8 @@ class ModerationPage extends StatelessWidget {
       message: tr('Il disparaîtra pour tout le monde.'),
       action: tr('Supprimer'),
     );
-    if (!ok || !context.mounted) return;
+    if (!ok) return;
+    if (!context.mounted) return;
     await runAction(
       context,
       () => service.close(report, deleteTarget: true),

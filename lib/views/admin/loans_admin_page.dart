@@ -21,7 +21,8 @@ Future<void> validateReturn(
   final ok = await runAction(context, () async {
     penalty = await service.validateReturn(loan);
   });
-  if (!ok || !context.mounted) return;
+  if (!ok) return;
+  if (!context.mounted) return;
   showMessage(
     context,
     penalty > 0

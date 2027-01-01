@@ -48,12 +48,14 @@ class _EventFormPageState extends State<EventFormPage> {
       firstDate: now,
       lastDate: now.add(const Duration(days: 730)),
     );
-    if (date == null || !mounted) return;
+    if (date == null) return;
+    if (!mounted) return;
     final time = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_date),
     );
-    if (time == null || !mounted) return;
+    if (time == null) return;
+    if (!mounted) return;
     setState(() {
       _date = DateTime(
         date.year,

@@ -18,7 +18,8 @@ class ClubsPage extends StatelessWidget {
       context: context,
       builder: (_) => const _ClubDialog(),
     );
-    if (result == null || !context.mounted) return;
+    if (result == null) return;
+    if (!context.mounted) return;
     await runAction(
       context,
       () => service.create(result.$1, result.$2, member),

@@ -78,7 +78,8 @@ class _MembersAdminPageState extends State<MembersAdminPage> {
         ],
       ),
     );
-    if (role == null || role == member.role || !mounted) return;
+    if (role == null || role == member.role) return;
+    if (!mounted) return;
     await runAction(
       context,
       () => service.setRole(member.id, role),

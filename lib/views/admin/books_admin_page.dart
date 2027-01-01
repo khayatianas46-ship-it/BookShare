@@ -38,7 +38,8 @@ class _BooksAdminPageState extends State<BooksAdminPage> {
       message: tr('Cette action est définitive.'),
       action: tr('Supprimer'),
     );
-    if (!ok || !mounted) return;
+    if (!ok) return;
+    if (!mounted) return;
     await runAction(
       context,
       () => service.deleteBook(book),

@@ -143,7 +143,8 @@ class _EventCard extends StatelessWidget {
           : tr('Cette action est définitive.'),
       action: tr('Supprimer'),
     );
-    if (!ok || !context.mounted) return;
+    if (!ok) return;
+    if (!context.mounted) return;
     await runAction(
       context,
       () async {

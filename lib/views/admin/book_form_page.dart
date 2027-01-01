@@ -64,7 +64,8 @@ class _BookFormPageState extends State<BookFormPage> {
       context,
       ScanPage(title: tr('Scanner l’ISBN')),
     );
-    if (code == null || !mounted) return;
+    if (code == null) return;
+    if (!mounted) return;
     final result = parseScan(code);
     if (result.kind == ScanKind.isbn) {
       _isbn.text = result.value;

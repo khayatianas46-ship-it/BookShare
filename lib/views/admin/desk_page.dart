@@ -26,7 +26,8 @@ class _DeskPageState extends State<DeskPage> {
 
   Future<void> _scanBook() async {
     final code = await push<String>(context, const ScanPage());
-    if (code == null || !mounted) return;
+    if (code == null) return;
+    if (!mounted) return;
     final book = findScannedBook(code, context.read<CatalogueProvider>().books);
     if (book == null) {
       showMessage(context, tr('Ce livre n’est pas dans le catalogue.'));
@@ -40,7 +41,8 @@ class _DeskPageState extends State<DeskPage> {
       context,
       ScanPage(title: tr('Scanner une carte de membre')),
     );
-    if (code == null || !mounted) return;
+    if (code == null) return;
+    if (!mounted) return;
     final result = parseScan(code);
     final member = result.kind == ScanKind.member
         ? context.read<AdminProvider>().memberById(result.value)
