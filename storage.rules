@@ -1,0 +1,32 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isStaff() {
+      let user = firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+      return user.role in ['benevole', 'admin'];
+    }
+    function validImage() {
+      return request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg', 'image/png'];
+    }
+    function validDocument() {
+      return request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in ['application/pdf', 'image/jpeg', 'image/png'];
+    }
+
+    match /couvertures/{file} {
+      allow read: if true;
+      allow create: if request.auth != null && isStaff() && validImage();
+      allow delete: if request.auth != null && isStaff();
+    }
+    match /documents/{file} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && isStaff() && validDocument();
+      allow delete: if request.auth != null && isStaff();
+    }
+    match /justificatifs/{uid}/{file} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isStaff());
+      allow create: if request.auth != null && request.auth.uid == uid && validDocument();
+    }
+  }
+}
