@@ -28,6 +28,8 @@ android {
     ndkVersion flutter.ndkVersion
 
     compileOptions {
+        // Demandé par flutter_local_notifications.
+        coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
@@ -64,7 +66,9 @@ flutter {
     source '../..'
 }
 
-dependencies {}
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.2.2'
+}
 
 // Active Firebase dès que google-services.json est présent dans android/app/.
 if (file('google-services.json').exists()) {

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/models.dart';
 import '../services/loan_service.dart';
 import '../services/notification_service.dart';
+import '../services/reminder_service.dart';
 import '../utils/constants.dart';
 import '../utils/library_exception.dart';
 import 'bound_provider.dart';
@@ -12,7 +13,8 @@ import '../utils/i18n.dart';
 class LoansProvider extends BoundProvider {
   final LoanService service;
   final NotificationService _notifications;
-  LoansProvider(this.service, this._notifications);
+  final ReminderService? _reminders;
+  LoansProvider(this.service, this._notifications, [this._reminders]);
 
   List<Loan> loans = [];
   List<Reservation> reservations = [];
@@ -26,6 +28,7 @@ class LoansProvider extends BoundProvider {
         loans = data;
         loading = false;
         _remind();
+        _reminders?.sync(data);
       });
       listen(
         service.watchReservations(userId: member.id),
@@ -40,6 +43,7 @@ class LoansProvider extends BoundProvider {
     reservations = [];
     loading = true;
     _reminded.clear();
+    _reminders?.sync(const []);
   }
 
   List<Loan> get open => loans.where((l) => l.isOpen).toList();

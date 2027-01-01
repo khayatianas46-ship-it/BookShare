@@ -22,6 +22,7 @@ import 'services/moderation_service.dart';
 import 'services/notification_service.dart';
 import 'services/pdf_service.dart';
 import 'services/push_service.dart';
+import 'services/reminder_service.dart';
 import 'utils/theme.dart';
 import 'views/shell/main_shell.dart';
 
@@ -71,6 +72,7 @@ class BookShareApp extends StatelessWidget {
           create: (context) => LoansProvider(
             context.read<LoanService>(),
             context.read<NotificationService>(),
+            ReminderService(),
           ),
           update: (_, auth, provider) => provider!..bind(auth.member),
         ),

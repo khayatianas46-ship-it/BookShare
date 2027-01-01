@@ -543,4 +543,8 @@ const Map<String, String> english = {
   'Réservé aux membres actifs': 'Active members only',
   'La liste est complète ({0} livres maximum).':
       'The list is full ({0} books maximum).',
+  'Pense à rendre « {0} » avant le {1}.':
+      'Remember to return “{0}” before {1}.',
+  '« {0} » devait être rendu le {1}.': '“{0}” was due on {1}.',
+  'Rappels de retour': 'Return reminders',
 };
