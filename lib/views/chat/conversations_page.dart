@@ -8,6 +8,7 @@ import '../../utils/formatters.dart';
 import '../../widgets/common.dart';
 import '../shell/main_shell.dart';
 import 'chat_page.dart';
+import '../../utils/i18n.dart';
 
 class ConversationsPage extends StatefulWidget {
   final VoidCallback onLogin;
@@ -50,7 +51,7 @@ class _ConversationsPageState extends State<ConversationsPage> {
     final member = auth.member;
     if (member == null) {
       return LoginRequired(
-        message: 'Connecte-toi pour écrire à la bibliothèque.',
+        message: tr('Connecte-toi pour écrire à la bibliothèque.'),
         onLogin: widget.onLogin,
       );
     }
@@ -67,15 +68,15 @@ class _ConversationsPageState extends State<ConversationsPage> {
 
     return CenteredList(
       children: [
-        const PageHeader(
-          title: 'Messages',
-          subtitle: 'Échange avec les membres et les bénévoles.',
+        PageHeader(
+          title: tr('Messages'),
+          subtitle: tr('Échange avec les membres et les bénévoles.'),
         ),
         TextField(
           onChanged: (value) => setState(() => _query = value),
-          decoration: const InputDecoration(
-            hintText: 'Rechercher une conversation',
-            prefixIcon: Icon(Icons.search_rounded),
+          decoration: InputDecoration(
+            hintText: tr('Rechercher une conversation'),
+            prefixIcon: const Icon(Icons.search_rounded),
           ),
         ),
         const SizedBox(height: 14),
@@ -85,16 +86,16 @@ class _ConversationsPageState extends State<ConversationsPage> {
             child: OutlinedButton.icon(
               onPressed: () => _newMessage(member),
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Écrire à un membre'),
+              label: Text(tr('Écrire à un membre')),
             ),
           ),
         if (provider.error != null)
           Text(provider.error!)
         else if (conversations.isEmpty)
-          const EmptyState(
+          EmptyState(
             icon: Icons.forum_outlined,
-            title: 'Aucune conversation',
-            message: 'Tes échanges apparaîtront ici.',
+            title: tr('Aucune conversation'),
+            message: tr('Tes échanges apparaîtront ici.'),
           ),
         for (final conversation in conversations)
           Panel(
@@ -159,7 +160,7 @@ class _ConversationsPageState extends State<ConversationsPage> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    'Besoin d’aide ? Contacte l’équipe de la bibliothèque.',
+                    tr('Besoin d’aide ? Contacte l’équipe de la bibliothèque.'),
                     style: TextStyle(color: colors.onPrimaryContainer),
                   ),
                 ),
@@ -189,22 +190,22 @@ class _ContactsPageState extends State<ContactsPage> {
         .where((c) => c.name.toLowerCase().contains(_query.toLowerCase()))
         .toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Choisir un membre')),
+      appBar: AppBar(title: Text(tr('Choisir un membre'))),
       body: CenteredList(
         children: [
           TextField(
             onChanged: (value) => setState(() => _query = value.trim()),
-            decoration: const InputDecoration(
-              hintText: 'Rechercher un nom',
-              prefixIcon: Icon(Icons.search_rounded),
+            decoration: InputDecoration(
+              hintText: tr('Rechercher un nom'),
+              prefixIcon: const Icon(Icons.search_rounded),
             ),
           ),
           const SizedBox(height: 12),
           if (contacts.isEmpty)
-            const EmptyState(
+            EmptyState(
               icon: Icons.person_search_rounded,
-              title: 'Aucun membre trouvé',
-              message: 'Vérifie le nom recherché.',
+              title: tr('Aucun membre trouvé'),
+              message: tr('Vérifie le nom recherché.'),
             ),
           for (final contact in contacts)
             ListTile(

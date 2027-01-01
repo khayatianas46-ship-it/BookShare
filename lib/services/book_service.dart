@@ -7,9 +7,11 @@ import '../models/models.dart';
 import '../utils/constants.dart';
 import '../utils/library_exception.dart';
 import 'sample_books.dart';
+import '../utils/i18n.dart';
 
 class BookService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+  BookService({FirebaseFirestore? db}) : _db = db ?? FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> get _books =>
       _db.collection('books');
@@ -43,14 +45,14 @@ class BookService {
         final ref = _books.doc(book.id);
         final snapshot = await tx.get(ref);
         if (!snapshot.exists) {
-          throw const LibraryException('Ce livre n’existe plus.');
+          throw LibraryException(tr('Ce livre n’existe plus.'));
         }
         final current = Book.fromMap(snapshot.id, snapshot.data()!);
         final available =
             current.availableCopies + book.totalCopies - current.totalCopies;
         if (available < 0) {
-          throw const LibraryException(
-            'Des exemplaires sont prêtés : ce nombre est trop petit.',
+          throw LibraryException(
+            tr('Des exemplaires sont prêtés : ce nombre est trop petit.'),
           );
         }
         tx.update(ref, {...book.toFormMap(), 'availableCopies': available});
@@ -63,8 +65,8 @@ class BookService {
         final current = Book.fromMap(snapshot.id, snapshot.data()!);
         if (current.availableCopies < current.totalCopies ||
             current.waitingCount > 0) {
-          throw const LibraryException(
-            'Impossible : ce livre est prêté ou réservé.',
+          throw LibraryException(
+            tr('Impossible : ce livre est prêté ou réservé.'),
           );
         }
         tx.delete(ref);
@@ -117,7 +119,7 @@ class BookService {
   Future<Book?> lookupIsbn(String rawIsbn) async {
     final isbn = rawIsbn.replaceAll(RegExp('[^0-9Xx]'), '');
     if (isbn.length != 10 && isbn.length != 13) {
-      throw const LibraryException('Un ISBN contient 10 ou 13 chiffres.');
+      throw LibraryException(tr('Un ISBN contient 10 ou 13 chiffres.'));
     }
     return await _tryLookup(() => _openLibrary(isbn)) ??
         await _tryLookup(() => _googleBooks(isbn));

@@ -7,6 +7,7 @@ import '../../services/book_service.dart';
 import '../../services/moderation_service.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/common.dart';
+import '../../utils/i18n.dart';
 
 class ReviewsSection extends StatefulWidget {
   final Book book;
@@ -30,20 +31,21 @@ class _ReviewsSectionState extends State<ReviewsSection> {
     await runAction(
       context,
       () => service.saveReview(widget.book.id, member, result.$1, result.$2),
-      success: 'Merci pour ton avis !',
+      success: tr('Merci pour ton avis !'),
     );
   }
 
   Future<void> _delete(Review review) async {
     final service = context.read<BookService>();
-    if (!await confirm(context, 'Supprimer cet avis ?', action: 'Supprimer')) {
+    if (!await confirm(context, tr('Supprimer cet avis ?'),
+        action: tr('Supprimer'))) {
       return;
     }
     if (!mounted) return;
     await runAction(
       context,
       () => service.deleteReview(widget.book.id, review.userId),
-      success: 'Avis supprimé.',
+      success: tr('Avis supprimé.'),
     );
   }
 
@@ -56,7 +58,7 @@ class _ReviewsSectionState extends State<ReviewsSection> {
               details: review.comment,
               reporter: member,
             ),
-        success: 'Avis signalé à l’équipe.',
+        success: tr('Avis signalé à l’équipe.'),
       );
 
   @override
@@ -66,7 +68,7 @@ class _ReviewsSectionState extends State<ReviewsSection> {
     return StreamBuilder<List<Review>>(
       stream: _reviews,
       builder: (context, snapshot) {
-        final reviews = snapshot.data ?? const <Review>[];
+        final reviews = snapshot.data ?? <Review>[];
         Review? mine;
         for (final review in reviews) {
           if (review.userId == member?.id) mine = review;
@@ -80,22 +82,26 @@ class _ReviewsSectionState extends State<ReviewsSection> {
                 Expanded(
                   child: SectionTitle(
                     reviews.isEmpty
-                        ? 'Avis'
-                        : 'Avis · ★ ${averageRating(reviews).toStringAsFixed(1)}'
-                            ' (${reviews.length})',
+                        ? tr('Avis')
+                        : tr('Avis · ★ {0} ({1})', [
+                            averageRating(reviews).toStringAsFixed(1),
+                            reviews.length
+                          ]),
                   ),
                 ),
                 if (member != null && auth.isActive)
                   TextButton(
                     onPressed: () => _edit(member, current),
                     child: Text(
-                      current == null ? 'Donner mon avis' : 'Modifier mon avis',
+                      current == null
+                          ? tr('Donner mon avis')
+                          : tr('Modifier mon avis'),
                     ),
                   ),
               ],
             ),
             if (reviews.isEmpty)
-              const Text('Aucun avis pour le moment.')
+              Text(tr('Aucun avis pour le moment.'))
             else
               for (final review in reviews)
                 Panel(
@@ -113,13 +119,13 @@ class _ReviewsSectionState extends State<ReviewsSection> {
                           ),
                           if (auth.isStaff || review.userId == member?.id)
                             IconButton(
-                              tooltip: 'Supprimer',
+                              tooltip: tr('Supprimer'),
                               icon: const Icon(Icons.delete_outline_rounded),
                               onPressed: () => _delete(review),
                             )
                           else if (member != null && auth.isActive)
                             IconButton(
-                              tooltip: 'Signaler',
+                              tooltip: tr('Signaler'),
                               icon: const Icon(Icons.flag_outlined),
                               onPressed: () => _report(review, member),
                             ),
@@ -163,7 +169,7 @@ class _ReviewDialogState extends State<_ReviewDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Mon avis'),
+        title: Text(tr('Mon avis')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -176,7 +182,7 @@ class _ReviewDialogState extends State<_ReviewDialog> {
                       padding: EdgeInsets.zero,
                       constraints:
                           const BoxConstraints(minWidth: 42, minHeight: 42),
-                      tooltip: '$i sur 5',
+                      tooltip: tr('{0} sur 5', [i]),
                       onPressed: () => setState(() => _rating = i),
                       icon: Icon(
                         i <= _rating
@@ -193,7 +199,7 @@ class _ReviewDialogState extends State<_ReviewDialog> {
                 maxLength: 300,
                 maxLines: 3,
                 decoration:
-                    const InputDecoration(hintText: 'Un court commentaire'),
+                    InputDecoration(hintText: tr('Un court commentaire')),
               ),
             ],
           ),
@@ -201,12 +207,12 @@ class _ReviewDialogState extends State<_ReviewDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
+            child: Text(tr('Annuler')),
           ),
           FilledButton(
             onPressed: () =>
                 Navigator.pop(context, (_rating, _comment.text.trim())),
-            child: const Text('Publier'),
+            child: Text(tr('Publier')),
           ),
         ],
       );

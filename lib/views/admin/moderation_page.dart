@@ -5,6 +5,7 @@ import '../../models/models.dart';
 import '../../providers/admin_provider.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/common.dart';
+import '../../utils/i18n.dart';
 
 class ModerationPage extends StatelessWidget {
   const ModerationPage({super.key});
@@ -19,15 +20,15 @@ class ModerationPage extends StatelessWidget {
     final service = context.read<AdminProvider>().moderationService;
     final ok = await confirm(
       context,
-      'Supprimer ce contenu ?',
-      message: 'Il disparaîtra pour tout le monde.',
-      action: 'Supprimer',
+      tr('Supprimer ce contenu ?'),
+      message: tr('Il disparaîtra pour tout le monde.'),
+      action: tr('Supprimer'),
     );
     if (!ok || !context.mounted) return;
     await runAction(
       context,
       () => service.close(report, deleteTarget: true),
-      success: 'Contenu supprimé.',
+      success: tr('Contenu supprimé.'),
     );
   }
 
@@ -35,14 +36,14 @@ class ModerationPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final admin = context.watch<AdminProvider>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Signalements')),
+      appBar: AppBar(title: Text(tr('Signalements'))),
       body: CenteredList(
         children: [
           if (admin.reports.isEmpty)
-            const EmptyState(
+            EmptyState(
               icon: Icons.verified_outlined,
-              title: 'Rien à traiter',
-              message: 'Les signalements des membres apparaîtront ici.',
+              title: tr('Rien à traiter'),
+              message: tr('Les signalements des membres apparaîtront ici.'),
             ),
           for (final report in admin.reports)
             Panel(
@@ -50,7 +51,7 @@ class ModerationPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   StatusBadge(
-                    _labels[report.type] ?? report.type,
+                    tr(_labels[report.type] ?? report.type),
                     const Color(0xFFB26A00),
                   ),
                   const SizedBox(height: 8),
@@ -61,8 +62,8 @@ class ModerationPage extends StatelessWidget {
                   if (report.details.isNotEmpty) Text(report.details),
                   const SizedBox(height: 6),
                   Text(
-                    'Signalé par ${report.reporterName}, '
-                    '${formatDate(report.createdAt)}',
+                    tr('Signalé par {0}, {1}',
+                        [report.reporterName, formatDate(report.createdAt)]),
                     style: const TextStyle(fontSize: 12),
                   ),
                   const SizedBox(height: 10),
@@ -72,16 +73,16 @@ class ModerationPage extends StatelessWidget {
                       if (report.canDeleteTarget)
                         FilledButton(
                           onPressed: () => _delete(context, report),
-                          child: const Text('Supprimer le contenu'),
+                          child: Text(tr('Supprimer le contenu')),
                         ),
                       OutlinedButton(
                         onPressed: () => runAction(
                           context,
                           () => admin.moderationService.close(report),
-                          success: 'Signalement classé.',
+                          success: tr('Signalement classé.'),
                         ),
                         child: Text(
-                          report.canDeleteTarget ? 'Ignorer' : 'Traité',
+                          report.canDeleteTarget ? tr('Ignorer') : tr('Traité'),
                         ),
                       ),
                     ],

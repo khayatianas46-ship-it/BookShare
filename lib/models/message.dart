@@ -1,4 +1,5 @@
 import '../utils/formatters.dart';
+import '../utils/i18n.dart';
 
 class Conversation {
   final String id;
@@ -48,11 +49,11 @@ class Conversation {
   bool get isSupport => type == 'support';
 
   String titleFor(String uid) {
-    if (isSupport && participants.contains(uid)) return 'Bibliothèque';
+    if (isSupport && participants.contains(uid)) return tr('Bibliothèque');
     for (final id in participants) {
-      if (id != uid) return names[id] ?? 'Membre';
+      if (id != uid) return names[id] ?? tr('Membre');
     }
-    return 'Conversation';
+    return tr('Conversation');
   }
 
   /// Clé utilisée dans [unreadFor] pour cette personne.

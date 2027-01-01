@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/book.dart';
 import 'common.dart';
+import '../utils/i18n.dart';
 
 /// Couverture du livre, avec un dessin de secours si l'image manque.
 class BookCover extends StatelessWidget {
@@ -41,8 +42,8 @@ class BookCover extends StatelessWidget {
       );
 
   Widget _fallback() {
-    final color =
-        _palette[title.codeUnits.fold<int>(0, (a, b) => a + b) % _palette.length];
+    final color = _palette[
+        title.codeUnits.fold<int>(0, (a, b) => a + b) % _palette.length];
     return Container(
       color: color,
       padding: EdgeInsets.all(width * 0.1),
@@ -69,11 +70,11 @@ class AvailabilityBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (book.availability) {
       case BookAvailability.disponible:
-        return const StatusBadge('Disponible', Color(0xFF2E7D5B));
+        return StatusBadge(tr('Disponible'), const Color(0xFF2E7D5B));
       case BookAvailability.reserve:
-        return const StatusBadge('Réservé', Color(0xFFB26A00));
+        return StatusBadge(tr('Réservé'), const Color(0xFFB26A00));
       case BookAvailability.prete:
-        return const StatusBadge('Prêté', Color(0xFFB3403A));
+        return StatusBadge(tr('Prêté'), const Color(0xFFB3403A));
     }
   }
 }
@@ -114,7 +115,7 @@ class BookItem extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '${book.author} · ${book.category}',
+                    '${book.author} · ${tr(book.category)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

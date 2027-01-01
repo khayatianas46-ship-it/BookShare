@@ -3,7 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/models.dart';
 
 class ChatService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+  ChatService({FirebaseFirestore? db}) : _db = db ?? FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> get _conversations =>
       _db.collection('conversations');
@@ -29,9 +30,8 @@ class ChatService {
       .limit(200)
       .snapshots()
       .map(
-        (snapshot) => snapshot.docs
-            .map((d) => Message.fromMap(d.id, d.data()))
-            .toList(),
+        (snapshot) =>
+            snapshot.docs.map((d) => Message.fromMap(d.id, d.data())).toList(),
       );
 
   Future<List<Contact>> contacts(String myUid) async {
@@ -47,8 +47,7 @@ class ChatService {
   }
 
   /// Conversation entre un membre et l'équipe.
-  Future<Conversation> openSupport(String memberId, String memberName) =>
-      _open(
+  Future<Conversation> openSupport(String memberId, String memberName) => _open(
         Conversation(
           id: Conversation.supportId(memberId),
           type: 'support',

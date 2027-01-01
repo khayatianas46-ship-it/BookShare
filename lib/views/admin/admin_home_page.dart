@@ -9,6 +9,7 @@ import 'loans_admin_page.dart';
 import 'members_admin_page.dart';
 import 'moderation_page.dart';
 import 'reports_page.dart';
+import '../../utils/i18n.dart';
 
 class AdminHomePage extends StatelessWidget {
   const AdminHomePage({super.key});
@@ -19,48 +20,49 @@ class AdminHomePage extends StatelessWidget {
     final returns =
         admin.outLoans.where((l) => l.status == 'retour_demande').length;
     return Scaffold(
-      appBar: AppBar(title: const Text('Espace bibliothécaire')),
+      appBar: AppBar(title: Text(tr('Espace bibliothécaire'))),
       body: CenteredList(
         children: [
           if (admin.error != null) Panel(child: Text(admin.error!)),
           _Entry(
             icon: Icons.qr_code_scanner_rounded,
-            title: 'Comptoir : prêt et retour',
-            subtitle: 'Scanner un livre et une carte de membre',
+            title: tr('Comptoir : prêt et retour'),
+            subtitle: tr('Scanner un livre et une carte de membre'),
             page: const DeskPage(),
           ),
           _Entry(
             icon: Icons.swap_horiz_rounded,
-            title: 'Emprunts et réservations',
-            subtitle: '${admin.requests.length} demande(s), $returns retour(s) '
-                'à valider',
+            title: tr('Emprunts et réservations'),
+            subtitle: tr('{0} demande(s), {1} retour(s) à valider',
+                [admin.requests.length, returns]),
             count: admin.requests.length + returns,
             page: const LoansAdminPage(),
           ),
           _Entry(
             icon: Icons.library_books_outlined,
-            title: 'Catalogue',
-            subtitle: 'Ajouter, modifier ou supprimer des livres',
+            title: tr('Catalogue'),
+            subtitle: tr('Ajouter, modifier ou supprimer des livres'),
             page: const BooksAdminPage(),
           ),
           _Entry(
             icon: Icons.groups_outlined,
-            title: 'Membres',
-            subtitle: '${admin.pendingMembers.length} adhésion(s) à valider',
+            title: tr('Membres'),
+            subtitle:
+                tr('{0} adhésion(s) à valider', [admin.pendingMembers.length]),
             count: admin.pendingMembers.length,
             page: const MembersAdminPage(),
           ),
           _Entry(
             icon: Icons.flag_outlined,
-            title: 'Signalements',
-            subtitle: 'Livres endommagés, messages et avis',
+            title: tr('Signalements'),
+            subtitle: tr('Livres endommagés, messages et avis'),
             count: admin.reports.length,
             page: const ModerationPage(),
           ),
           _Entry(
             icon: Icons.insights_rounded,
-            title: 'Rapports',
-            subtitle: 'Livres populaires, rotation, membres actifs',
+            title: tr('Rapports'),
+            subtitle: tr('Livres populaires, rotation, membres actifs'),
             page: const ReportsPage(),
           ),
         ],

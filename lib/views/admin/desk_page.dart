@@ -10,6 +10,7 @@ import '../../widgets/common.dart';
 import '../loans/loans_page.dart' show LoanCard;
 import '../scan/scan_page.dart';
 import 'loans_admin_page.dart' show validateReturn;
+import '../../utils/i18n.dart';
 
 /// Comptoir : on scanne un livre, puis on valide un retour ou un prêt.
 class DeskPage extends StatefulWidget {
@@ -26,10 +27,9 @@ class _DeskPageState extends State<DeskPage> {
   Future<void> _scanBook() async {
     final code = await push<String>(context, const ScanPage());
     if (code == null || !mounted) return;
-    final book =
-        findScannedBook(code, context.read<CatalogueProvider>().books);
+    final book = findScannedBook(code, context.read<CatalogueProvider>().books);
     if (book == null) {
-      showMessage(context, 'Ce livre n’est pas dans le catalogue.');
+      showMessage(context, tr('Ce livre n’est pas dans le catalogue.'));
       return;
     }
     setState(() => _bookId = book.id);
@@ -38,7 +38,7 @@ class _DeskPageState extends State<DeskPage> {
   Future<void> _scanMember() async {
     final code = await push<String>(
       context,
-      const ScanPage(title: 'Scanner une carte de membre'),
+      ScanPage(title: tr('Scanner une carte de membre')),
     );
     if (code == null || !mounted) return;
     final result = parseScan(code);
@@ -46,7 +46,7 @@ class _DeskPageState extends State<DeskPage> {
         ? context.read<AdminProvider>().memberById(result.value)
         : null;
     if (member == null) {
-      showMessage(context, 'Carte de membre non reconnue.');
+      showMessage(context, tr('Carte de membre non reconnue.'));
       return;
     }
     setState(() => _memberId = member.id);
@@ -69,7 +69,7 @@ class _DeskPageState extends State<DeskPage> {
         userName: member.name,
         loanId: requestId,
       ),
-      success: 'Prêt enregistré pour ${member.name}.',
+      success: tr('Prêt enregistré pour {0}.', [member.name]),
     );
     if (ok && mounted) {
       setState(() {
@@ -95,10 +95,10 @@ class _DeskPageState extends State<DeskPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Comptoir')),
+      appBar: AppBar(title: Text(tr('Comptoir'))),
       body: CenteredList(
         children: [
-          const SectionTitle('1. Le livre'),
+          SectionTitle(tr('1. Le livre')),
           if (book != null)
             BookItem(
               book: book,
@@ -109,10 +109,10 @@ class _DeskPageState extends State<DeskPage> {
             FilledButton.icon(
               onPressed: _scanBook,
               icon: const Icon(Icons.qr_code_scanner_rounded),
-              label: const Text('Scanner le livre'),
+              label: Text(tr('Scanner le livre')),
             ),
           if (book != null) ...[
-            if (loans.isNotEmpty) const SectionTitle('Retour'),
+            if (loans.isNotEmpty) SectionTitle(tr('Retour')),
             for (final loan in loans)
               LoanCard(
                 loan: loan,
@@ -121,11 +121,11 @@ class _DeskPageState extends State<DeskPage> {
                   FilledButton(
                     onPressed: () =>
                         validateReturn(context, admin.loanService, loan),
-                    child: const Text('Valider le retour'),
+                    child: Text(tr('Valider le retour')),
                   ),
                 ],
               ),
-            const SectionTitle('2. Le membre'),
+            SectionTitle(tr('2. Le membre')),
             Row(
               children: [
                 Expanded(
@@ -136,7 +136,7 @@ class _DeskPageState extends State<DeskPage> {
                         : null,
                     isExpanded: true,
                     decoration:
-                        const InputDecoration(labelText: 'Choisir un membre'),
+                        InputDecoration(labelText: tr('Choisir un membre')),
                     items: [
                       for (final m in activeMembers)
                         DropdownMenuItem(value: m.id, child: Text(m.name)),
@@ -146,7 +146,7 @@ class _DeskPageState extends State<DeskPage> {
                 ),
                 const SizedBox(width: 10),
                 IconButton.filledTonal(
-                  tooltip: 'Scanner la carte',
+                  tooltip: tr('Scanner la carte'),
                   onPressed: _scanMember,
                   icon: const Icon(Icons.badge_outlined),
                 ),
@@ -154,15 +154,15 @@ class _DeskPageState extends State<DeskPage> {
             ),
             const SizedBox(height: 16),
             if (member != null && !member.isActive)
-              const Text('Ce membre n’est pas actif : prêt impossible.')
+              Text(tr('Ce membre n’est pas actif : prêt impossible.'))
             else if (alreadyHas)
-              const Text('Ce membre a déjà ce livre.')
+              Text(tr('Ce membre a déjà ce livre.'))
             else if (book.availableCopies <= 0 && !hasReady)
-              const Text('Aucun exemplaire disponible pour un prêt.')
+              Text(tr('Aucun exemplaire disponible pour un prêt.'))
             else
               FilledButton(
                 onPressed: member == null ? null : () => _lend(book, member),
-                child: const Text('Enregistrer le prêt'),
+                child: Text(tr('Enregistrer le prêt')),
               ),
           ],
         ],

@@ -11,6 +11,7 @@ import 'firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('fr_FR');
+  await initializeDateFormatting('en_US');
   final preferences = await SharedPreferences.getInstance();
 
   try {

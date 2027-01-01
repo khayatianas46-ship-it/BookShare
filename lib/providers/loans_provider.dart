@@ -6,6 +6,7 @@ import '../services/notification_service.dart';
 import '../utils/constants.dart';
 import '../utils/library_exception.dart';
 import 'bound_provider.dart';
+import '../utils/i18n.dart';
 
 /// Prêts et réservations de la personne connectée.
 class LoansProvider extends BoundProvider {
@@ -62,14 +63,14 @@ class LoansProvider extends BoundProvider {
 
   Future<void> borrow(Book book, Member member) async {
     if (!member.isActive) {
-      throw const LibraryException('Ton adhésion doit d’abord être validée.');
+      throw LibraryException(tr('Ton adhésion doit d’abord être validée.'));
     }
     if (openLoanFor(book.id) != null) {
-      throw const LibraryException('Tu as déjà emprunté ou demandé ce livre.');
+      throw LibraryException(tr('Tu as déjà emprunté ou demandé ce livre.'));
     }
     if (open.length >= LibraryConfig.maxActiveLoans) {
-      throw const LibraryException(
-        'Maximum ${LibraryConfig.maxActiveLoans} prêts en même temps.',
+      throw LibraryException(
+        tr('Maximum {0} prêts en même temps.', [LibraryConfig.maxActiveLoans]),
       );
     }
     await service.requestLoan(book, member);
@@ -77,10 +78,10 @@ class LoansProvider extends BoundProvider {
 
   Future<void> reserve(Book book, Member member) async {
     if (!member.isActive) {
-      throw const LibraryException('Ton adhésion doit d’abord être validée.');
+      throw LibraryException(tr('Ton adhésion doit d’abord être validée.'));
     }
     if (openLoanFor(book.id) != null) {
-      throw const LibraryException('Tu as déjà ce livre.');
+      throw LibraryException(tr('Tu as déjà ce livre.'));
     }
     await service.reserve(book, member);
   }
@@ -92,8 +93,7 @@ class LoansProvider extends BoundProvider {
       final due = loan.dueAt;
       if (loan.status != 'en_cours' || due == null) continue;
       final late = loan.isLate(now);
-      final soon =
-          due.difference(now).inDays <= LibraryConfig.reminderDays;
+      final soon = due.difference(now).inDays <= LibraryConfig.reminderDays;
       if (!late && !soon) continue;
       if (!_reminded.add('${loan.id}$late$due')) continue;
       _notifications.remindLoan(loan, late: late).catchError(

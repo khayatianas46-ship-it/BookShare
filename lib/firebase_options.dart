@@ -1,8 +1,5 @@
-
-import 'package:firebase_core/firebase_core.dart'
-    show FirebaseOptions;
-import 'package:flutter/foundation.dart'
-    show kIsWeb;
+import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class DefaultFirebaseOptions {
   /// Sur le web, la configuration vient de ce fichier.

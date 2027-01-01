@@ -8,6 +8,7 @@ import '../../services/chat_service.dart';
 import '../../services/moderation_service.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/common.dart';
+import '../../utils/i18n.dart';
 
 class ChatPage extends StatefulWidget {
   final Conversation conversation;
@@ -66,7 +67,7 @@ class _ChatPageState extends State<ChatPage> {
             if (mine || member.isStaff)
               ListTile(
                 leading: const Icon(Icons.delete_outline_rounded),
-                title: const Text('Supprimer ce message'),
+                title: Text(tr('Supprimer ce message')),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   runAction(
@@ -75,14 +76,14 @@ class _ChatPageState extends State<ChatPage> {
                       widget.conversation.id,
                       message.id,
                     ),
-                    success: 'Message supprimé.',
+                    success: tr('Message supprimé.'),
                   );
                 },
               ),
             if (!mine)
               ListTile(
                 leading: const Icon(Icons.flag_outlined),
-                title: const Text('Signaler ce message'),
+                title: Text(tr('Signaler ce message')),
                 onTap: () {
                   Navigator.pop(sheetContext);
                   runAction(
@@ -95,7 +96,7 @@ class _ChatPageState extends State<ChatPage> {
                       details: message.text,
                       reporter: member,
                     ),
-                    success: 'Message signalé à l’équipe.',
+                    success: tr('Message signalé à l’équipe.'),
                   );
                 },
               ),
@@ -122,8 +123,8 @@ class _ChatPageState extends State<ChatPage> {
               stream: _messages,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return const Center(
-                    child: Text('Impossible de charger les messages.'),
+                  return Center(
+                    child: Text(tr('Impossible de charger les messages.')),
                   );
                 }
                 if (!snapshot.hasData) {
@@ -134,8 +135,8 @@ class _ChatPageState extends State<ChatPage> {
                   if (mounted) _markRead(member.id);
                 });
                 if (messages.isEmpty) {
-                  return const Center(
-                    child: Text('Écris le premier message 👋'),
+                  return Center(
+                    child: Text(tr('Écris le premier message 👋')),
                   );
                 }
                 return ListView.builder(
@@ -218,14 +219,14 @@ class _ChatPageState extends State<ChatPage> {
                       minLines: 1,
                       maxLines: 4,
                       maxLength: 1000,
-                      decoration: const InputDecoration(
-                        hintText: 'Ton message',
+                      decoration: InputDecoration(
+                        hintText: tr('Ton message'),
                         counterText: '',
                       ),
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Envoyer',
+                    tooltip: tr('Envoyer'),
                     onPressed: _sending ? null : () => _send(member),
                     icon: Icon(Icons.send_rounded, color: colors.primary),
                   ),

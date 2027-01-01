@@ -12,6 +12,7 @@ import '../../widgets/book_widgets.dart';
 import '../../widgets/common.dart';
 import '../catalogue/book_page.dart';
 import '../scan/scan_page.dart';
+import '../../utils/i18n.dart';
 
 /// Accueil : recherche, recommandations, nouveautés et catalogue complet.
 class HomePage extends StatelessWidget {
@@ -20,10 +21,9 @@ class HomePage extends StatelessWidget {
   Future<void> _scan(BuildContext context) async {
     final code = await push<String>(context, const ScanPage());
     if (code == null || !context.mounted) return;
-    final book =
-        findScannedBook(code, context.read<CatalogueProvider>().books);
+    final book = findScannedBook(code, context.read<CatalogueProvider>().books);
     if (book == null) {
-      showMessage(context, 'Ce livre n’est pas dans le catalogue.');
+      showMessage(context, tr('Ce livre n’est pas dans le catalogue.'));
     } else {
       push<void>(context, BookPage(bookId: book.id));
     }
@@ -58,36 +58,35 @@ class HomePage extends StatelessWidget {
                 delegate: SliverChildListDelegate([
                   PageHeader(
                     title: member == null
-                        ? 'Bienvenue !'
-                        : 'Bonjour, ${member.name.split(' ').first} 👋',
-                    subtitle: 'Prêt à découvrir ta prochaine lecture ?',
+                        ? tr('Bienvenue !')
+                        : tr('Bonjour, {0} 👋', [member.name.split(' ').first]),
+                    subtitle: tr('Prêt à découvrir ta prochaine lecture ?'),
                   ),
                   TextField(
                     onChanged: catalogue.setQuery,
                     decoration: InputDecoration(
-                      hintText: 'Titre, auteur, genre, ISBN…',
+                      hintText: tr('Titre, auteur, genre, ISBN…'),
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: IconButton(
-                        tooltip: 'Scanner un livre',
+                        tooltip: tr('Scanner un livre'),
                         onPressed: () => _scan(context),
                         icon: const Icon(Icons.qr_code_scanner_rounded),
                       ),
                     ),
                   ),
-                  const SectionTitle('Explorer par catégorie'),
+                  SectionTitle(tr('Explorer par catégorie')),
                   _CategoryBar(catalogue),
                   if (catalogue.limited && catalogue.books.isNotEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 14),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 14),
                       child: Panel(
                         child: Row(
                           children: [
-                            Icon(Icons.info_outline_rounded),
-                            SizedBox(width: 12),
+                            const Icon(Icons.info_outline_rounded),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'Aperçu du catalogue. Crée un compte pour '
-                                'tout voir et emprunter.',
+                                tr('Aperçu du catalogue. Crée un compte pour tout voir et emprunter.'),
                               ),
                             ),
                           ],
@@ -96,24 +95,24 @@ class HomePage extends StatelessWidget {
                     ),
                   if (!catalogue.isFiltering) ...[
                     if (recommended.isNotEmpty) ...[
-                      const SectionTitle('Recommandé pour toi'),
+                      SectionTitle(tr('Recommandé pour toi')),
                       _BookStrip(books: recommended, onOpen: open),
                     ],
                     if (catalogue.books.isNotEmpty) ...[
-                      const SectionTitle('Nouveautés'),
+                      SectionTitle(tr('Nouveautés')),
                       _BookStrip(books: catalogue.newest, onOpen: open),
                     ],
                   ],
                   Row(
                     children: [
-                      const Expanded(child: SectionTitle('Tous les livres')),
-                      Text('${books.length} livre(s)'),
+                      Expanded(child: SectionTitle(tr('Tous les livres'))),
+                      Text(tr('{0} livre(s)', [books.length])),
                     ],
                   ),
                   if (catalogue.error != null)
                     EmptyState(
                       icon: Icons.cloud_off_rounded,
-                      title: 'Catalogue indisponible',
+                      title: tr('Catalogue indisponible'),
                       message: catalogue.error!,
                     )
                   else if (catalogue.loading)
@@ -124,10 +123,10 @@ class HomePage extends StatelessWidget {
                   else if (books.isEmpty)
                     EmptyState(
                       icon: Icons.search_off_rounded,
-                      title: 'Aucun livre trouvé',
+                      title: tr('Aucun livre trouvé'),
                       message: catalogue.books.isEmpty
-                          ? 'Le catalogue est encore vide.'
-                          : 'Essaie un autre titre ou une autre catégorie.',
+                          ? tr('Le catalogue est encore vide.')
+                          : tr('Essaie un autre titre ou une autre catégorie.'),
                     ),
                 ]),
               ),
@@ -166,7 +165,7 @@ class _CategoryBar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: FilterChip(
-                label: const Text('Disponibles'),
+                label: Text(tr('Disponibles')),
                 selected: catalogue.onlyAvailable,
                 onSelected: (_) => catalogue.toggleAvailable(),
               ),
@@ -175,7 +174,7 @@ class _CategoryBar extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
-                  label: Text(category ?? 'Tous'),
+                  label: Text(tr(category ?? 'Tous')),
                   selected: catalogue.category == category,
                   onSelected: (_) => catalogue.setCategory(category),
                 ),

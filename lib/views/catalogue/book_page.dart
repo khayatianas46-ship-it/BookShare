@@ -11,6 +11,7 @@ import '../../widgets/book_widgets.dart';
 import '../../widgets/common.dart';
 import '../admin/book_form_page.dart';
 import 'reviews_section.dart';
+import '../../utils/i18n.dart';
 
 /// Fiche d'un livre : détails, emprunt, réservation, avis.
 class BookPage extends StatelessWidget {
@@ -25,8 +26,8 @@ class BookPage extends StatelessWidget {
     final service = context.read<ModerationService>();
     final details = await askText(
       context,
-      title: 'Signaler un livre endommagé',
-      hint: 'Décris le problème (page déchirée, tache…)',
+      title: tr('Signaler un livre endommagé'),
+      hint: tr('Décris le problème (page déchirée, tache…)'),
     );
     if (details == null || !context.mounted) return;
     await runAction(
@@ -38,7 +39,7 @@ class BookPage extends StatelessWidget {
         details: details,
         reporter: member,
       ),
-      success: 'Merci, l’équipe est prévenue.',
+      success: tr('Merci, l’équipe est prévenue.'),
     );
   }
 
@@ -51,12 +52,12 @@ class BookPage extends StatelessWidget {
     if (book == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const CenteredList(
+        body: CenteredList(
           children: [
             EmptyState(
               icon: Icons.menu_book_rounded,
-              title: 'Livre introuvable',
-              message: 'Il a peut-être été retiré du catalogue.',
+              title: tr('Livre introuvable'),
+              message: tr('Il a peut-être été retiré du catalogue.'),
             ),
           ],
         ),
@@ -65,23 +66,23 @@ class BookPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Fiche livre'),
+        title: Text(tr('Fiche livre')),
         actions: [
           if (auth.isStaff) ...[
             IconButton(
-              tooltip: 'QR code du livre',
+              tooltip: tr('QR code du livre'),
               icon: const Icon(Icons.qr_code_2_rounded),
               onPressed: () => showQr(context, book.title, book.qrCode),
             ),
             IconButton(
-              tooltip: 'Modifier',
+              tooltip: tr('Modifier'),
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => push<void>(context, BookFormPage(book: book)),
             ),
           ],
           if (auth.isActive && member != null)
             IconButton(
-              tooltip: 'Signaler un livre endommagé',
+              tooltip: tr('Signaler un livre endommagé'),
               icon: const Icon(Icons.report_outlined),
               onPressed: () => _reportDamage(context, book, member),
             ),
@@ -114,21 +115,22 @@ class BookPage extends StatelessWidget {
           ),
           _BookActions(book: book),
           if (book.summary.isNotEmpty) ...[
-            const SectionTitle('À propos du livre'),
+            SectionTitle(tr('À propos du livre')),
             Text(book.summary, style: const TextStyle(height: 1.5)),
           ],
-          const SectionTitle('Informations'),
+          SectionTitle(tr('Informations')),
           Panel(
             child: Column(
               children: [
-                _InfoLine('Genre', book.category),
+                _InfoLine(tr('Genre'), tr(book.category)),
                 if (book.isbn.isNotEmpty) _InfoLine('ISBN', book.isbn),
                 _InfoLine(
-                  'Exemplaires',
-                  '${book.availableCopies} sur ${book.totalCopies}',
+                  tr('Exemplaires'),
+                  tr('{0} sur {1}', [book.availableCopies, book.totalCopies]),
                 ),
                 if (book.waitingCount > 0)
-                  _InfoLine('File d’attente', '${book.waitingCount} pers.'),
+                  _InfoLine(tr('File d’attente'),
+                      tr('{0} pers.', [book.waitingCount])),
               ],
             ),
           ),
@@ -195,19 +197,21 @@ class _BookActionsState extends State<_BookActions> {
 
     String? info;
     if (member == null) {
-      info = 'Connecte-toi depuis l’onglet Profil pour emprunter ce livre.';
+      info = tr('Connecte-toi depuis l’onglet Profil pour emprunter ce livre.');
     } else if (member.isSuspended) {
-      info = 'Ton compte est suspendu. Contacte la bibliothèque.';
+      info = tr('Ton compte est suspendu. Contacte la bibliothèque.');
     } else if (!member.isActive) {
       info = member.status == 'en_attente'
-          ? 'Ton adhésion est en cours de validation.'
-          : 'Fais ta demande d’adhésion depuis l’onglet Profil pour emprunter.';
+          ? tr('Ton adhésion est en cours de validation.')
+          : tr(
+              'Fais ta demande d’adhésion depuis l’onglet Profil pour emprunter.');
     } else if (loan != null) {
-      info = '${loan.statusLabel}. Retrouve ce livre dans Mes emprunts.';
+      info =
+          tr('{0}. Retrouve ce livre dans Mes emprunts.', [loan.statusLabel]);
     } else if (reservation != null) {
       info = reservation.isReady
-          ? 'Ce livre est mis de côté pour toi : passe le chercher.'
-          : 'Réservé. Position estimée : ${reservation.position}.';
+          ? tr('Ce livre est mis de côté pour toi : passe le chercher.')
+          : tr('Réservé. Position estimée : {0}.', [reservation.position]);
     }
     if (info != null || member == null) {
       return Panel(
@@ -232,11 +236,11 @@ class _BookActionsState extends State<_BookActions> {
               : () => available
                   ? _run(
                       () => loans.borrow(book, member),
-                      'Demande envoyée. Un bénévole va la valider.',
+                      tr('Demande envoyée. Un bénévole va la valider.'),
                     )
                   : _run(
                       () => loans.reserve(book, member),
-                      'Réservation enregistrée !',
+                      tr('Réservation enregistrée !'),
                     ),
           icon: Icon(
             available
@@ -244,7 +248,9 @@ class _BookActionsState extends State<_BookActions> {
                 : Icons.hourglass_empty_rounded,
           ),
           label: Text(
-            available ? 'Emprunter ce livre' : 'Réserver (file d’attente)',
+            available
+                ? tr('Emprunter ce livre')
+                : tr('Réserver (file d’attente)'),
           ),
         ),
       ),
@@ -266,7 +272,7 @@ void showQr(BuildContext context, String title, String data) {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext),
-          child: const Text('Fermer'),
+          child: Text(tr('Fermer')),
         ),
       ],
     ),

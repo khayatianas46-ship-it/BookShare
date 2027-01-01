@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
@@ -7,11 +8,13 @@ import 'providers/activity_providers.dart';
 import 'providers/admin_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/catalogue_provider.dart';
+import 'providers/clubs_provider.dart';
 import 'providers/loans_provider.dart';
 import 'providers/settings_provider.dart';
 import 'services/auth_service.dart';
 import 'services/book_service.dart';
 import 'services/chat_service.dart';
+import 'services/club_service.dart';
 import 'services/event_service.dart';
 import 'services/file_service.dart';
 import 'services/loan_service.dart';
@@ -24,23 +27,35 @@ import 'views/shell/main_shell.dart';
 
 class BookShareApp extends StatelessWidget {
   final SharedPreferences preferences;
-  const BookShareApp({super.key, required this.preferences});
+
+  /// Remplacés par des versions simulées dans les tests.
+  final AuthService? auth;
+  final FirebaseFirestore? db;
+
+  const BookShareApp({
+    super.key,
+    required this.preferences,
+    this.auth,
+    this.db,
+  });
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         // Services
-        Provider(create: (_) => AuthService()),
-        Provider(create: (_) => BookService()),
-        Provider(create: (_) => ChatService()),
-        Provider(create: (_) => EventService()),
-        Provider(create: (_) => FileService()),
-        Provider(create: (_) => ModerationService()),
-        Provider(create: (_) => NotificationService()),
+        Provider(create: (_) => auth ?? AuthService()),
+        Provider(create: (_) => BookService(db: db)),
+        Provider(create: (_) => ChatService(db: db)),
+        Provider(create: (_) => ClubService(db: db)),
+        Provider(create: (_) => EventService(db: db)),
+        Provider(create: (_) => FileService(db: db)),
+        Provider(create: (_) => ModerationService(db: db)),
+        Provider(create: (_) => NotificationService(db: db)),
         Provider(create: (_) => PdfService()),
         Provider(
-          create: (context) => LoanService(context.read<NotificationService>()),
+          create: (context) =>
+              LoanService(context.read<NotificationService>(), db: db),
         ),
         // État de l'application
         ChangeNotifierProvider(create: (_) => SettingsProvider(preferences)),
@@ -61,6 +76,10 @@ class BookShareApp extends StatelessWidget {
         ),
         ChangeNotifierProxyProvider<AppAuthProvider, EventsProvider>(
           create: (context) => EventsProvider(context.read<EventService>()),
+          update: (_, auth, provider) => provider!..bind(auth.member),
+        ),
+        ChangeNotifierProxyProvider<AppAuthProvider, ClubsProvider>(
+          create: (context) => ClubsProvider(context.read<ClubService>()),
           update: (_, auth, provider) => provider!..bind(auth.member),
         ),
         ChangeNotifierProxyProvider<AppAuthProvider, ChatProvider>(
@@ -88,8 +107,8 @@ class BookShareApp extends StatelessWidget {
           theme: buildTheme(settings.color, Brightness.light),
           darkTheme: buildTheme(settings.color, Brightness.dark),
           themeMode: settings.themeMode,
-          locale: const Locale('fr', 'FR'),
-          supportedLocales: const [Locale('fr', 'FR')],
+          locale: Locale(settings.language),
+          supportedLocales: const [Locale('fr'), Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const MainShell(),
         ),

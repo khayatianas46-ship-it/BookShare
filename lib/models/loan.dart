@@ -1,5 +1,6 @@
 import '../utils/constants.dart';
 import '../utils/formatters.dart';
+import '../utils/i18n.dart';
 
 /// Statuts : 'demande', 'en_cours', 'retour_demande', 'rendu', 'refuse',
 /// 'annule'.
@@ -50,7 +51,8 @@ class Loan {
         dueAt: readDate(data['dueAt']),
         returnedAt: readDate(data['returnedAt']),
         renewCount: readInt(data['renewCount']),
-        penalty: data['penalty'] is num ? (data['penalty'] as num).toDouble() : 0,
+        penalty:
+            data['penalty'] is num ? (data['penalty'] as num).toDouble() : 0,
       );
 
   bool get isRequested => status == 'demande';
@@ -75,17 +77,17 @@ class Loan {
   String get statusLabel {
     switch (status) {
       case 'demande':
-        return 'Demande en attente';
+        return tr('Demande en attente');
       case 'en_cours':
-        return 'En cours';
+        return tr('En cours');
       case 'retour_demande':
-        return 'Retour à valider';
+        return tr('Retour à valider');
       case 'rendu':
-        return 'Rendu';
+        return tr('Rendu');
       case 'refuse':
-        return 'Refusé';
+        return tr('Refusé');
       default:
-        return 'Annulé';
+        return tr('Annulé');
     }
   }
 }

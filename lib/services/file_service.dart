@@ -7,6 +7,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import '../models/misc.dart';
 import '../utils/constants.dart';
 import '../utils/library_exception.dart';
+import '../utils/i18n.dart';
 
 class PickedFile {
   final String name;
@@ -20,17 +21,19 @@ String fileExtension(String name) =>
 /// Vérifie le type et la taille. Renvoie un message d'erreur ou null.
 String? validateFile(String name, int size, List<String> extensions) {
   if (!extensions.contains(fileExtension(name))) {
-    return 'Format refusé. Formats acceptés : ${extensions.join(', ')}.';
+    return tr(
+        'Format refusé. Formats acceptés : {0}.', [extensions.join(', ')]);
   }
-  if (size <= 0) return 'Ce fichier est vide.';
+  if (size <= 0) return tr('Ce fichier est vide.');
   if (size > LibraryConfig.maxUploadBytes) {
-    return 'Fichier trop lourd (5 Mo maximum).';
+    return tr('Fichier trop lourd (5 Mo maximum).');
   }
   return null;
 }
 
 class FileService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+  FileService({FirebaseFirestore? db}) : _db = db ?? FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> get _documents =>
       _db.collection('documents');
@@ -48,7 +51,7 @@ class FileService {
     if (error != null) throw LibraryException(error);
     final bytes = file.bytes;
     if (bytes == null) {
-      throw const LibraryException('Impossible de lire ce fichier.');
+      throw LibraryException(tr('Impossible de lire ce fichier.'));
     }
     return PickedFile(file.name, bytes);
   }

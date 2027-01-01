@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/activity_providers.dart';
 import '../../providers/admin_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/settings_provider.dart';
 import '../../widgets/common.dart';
 import '../admin/admin_home_page.dart';
 import '../chat/conversations_page.dart';
@@ -12,6 +13,7 @@ import '../home/home_page.dart';
 import '../loans/loans_page.dart';
 import '../notifications/notifications_page.dart';
 import '../profile/profile_page.dart';
+import '../../utils/i18n.dart';
 
 class _Tab {
   final String label;
@@ -60,7 +62,9 @@ class _MainShellState extends State<MainShell> {
 
     void select(int i) => setState(() => _index = i);
 
+    // La clé redessine les onglets quand la langue change.
     final body = IndexedStack(
+      key: ValueKey(context.watch<SettingsProvider>().language),
       index: _index,
       children: [
         const HomePage(),
@@ -80,7 +84,7 @@ class _MainShellState extends State<MainShell> {
         actions: [
           if (auth.isStaff)
             IconButton(
-              tooltip: 'Espace bibliothécaire',
+              tooltip: tr('Espace bibliothécaire'),
               onPressed: () => push<void>(context, const AdminHomePage()),
               icon: Badge(
                 isLabelVisible: context.watch<AdminProvider>().todoCount > 0,
@@ -90,7 +94,7 @@ class _MainShellState extends State<MainShell> {
             ),
           if (auth.member != null)
             IconButton(
-              tooltip: 'Notifications',
+              tooltip: tr('Notifications'),
               onPressed: () => push<void>(context, const NotificationsPage()),
               icon: Badge(
                 isLabelVisible: notifications > 0,
@@ -120,7 +124,7 @@ class _MainShellState extends State<MainShell> {
                               NavigationRailDestination(
                                 icon: icon(i, active: false),
                                 selectedIcon: icon(i, active: true),
-                                label: Text(_tabs[i].label),
+                                label: Text(tr(_tabs[i].label)),
                               ),
                           ],
                         ),
@@ -147,7 +151,7 @@ class _MainShellState extends State<MainShell> {
                   BottomNavigationBarItem(
                     icon: icon(i, active: false),
                     activeIcon: icon(i, active: true),
-                    label: _tabs[i].label,
+                    label: tr(_tabs[i].label),
                   ),
               ],
             ),
@@ -170,11 +174,11 @@ class LoginRequired extends StatelessWidget {
         children: [
           EmptyState(
             icon: Icons.lock_outline_rounded,
-            title: 'Connexion nécessaire',
+            title: tr('Connexion nécessaire'),
             message: message,
             action: FilledButton(
               onPressed: onLogin,
-              child: const Text('Se connecter'),
+              child: Text(tr('Se connecter')),
             ),
           ),
         ],

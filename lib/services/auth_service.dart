@@ -67,10 +67,8 @@ class AuthService {
   }
 
   /// Annuaire public : le nom seulement, pour la messagerie.
-  Future<void> syncDirectory(Member member) => _db
-      .collection('directory')
-      .doc(member.id)
-      .set({'name': member.name});
+  Future<void> syncDirectory(Member member) =>
+      _db.collection('directory').doc(member.id).set({'name': member.name});
 
   Future<void> updateProfile(
     String uid, {

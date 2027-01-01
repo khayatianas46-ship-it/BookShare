@@ -9,6 +9,7 @@ import '../../utils/constants.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/common.dart';
 import '../loans/loans_page.dart' show LoanCard, reservationColor;
+import '../../utils/i18n.dart';
 
 /// Valide un retour et annonce la pénalité éventuelle.
 Future<void> validateReturn(
@@ -24,9 +25,9 @@ Future<void> validateReturn(
   showMessage(
     context,
     penalty > 0
-        ? 'Retour validé. Pénalité : ${penalty.toStringAsFixed(2)} '
-            '${LibraryConfig.currency}.'
-        : 'Retour validé.',
+        ? tr('Retour validé. Pénalité : {0} {1}.',
+            [penalty.toStringAsFixed(2), LibraryConfig.currency])
+        : tr('Retour validé.'),
   );
 }
 
@@ -41,12 +42,12 @@ class LoansAdminPage extends StatelessWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Emprunts et réservations'),
+          title: Text(tr('Emprunts et réservations')),
           bottom: TabBar(
             tabs: [
-              Tab(text: 'Demandes (${admin.requests.length})'),
-              Tab(text: 'Prêts (${admin.outLoans.length})'),
-              Tab(text: 'Réservés (${admin.openReservations.length})'),
+              Tab(text: tr('Demandes ({0})', [admin.requests.length])),
+              Tab(text: tr('Prêts ({0})', [admin.outLoans.length])),
+              Tab(text: tr('Réservés ({0})', [admin.openReservations.length])),
             ],
           ),
         ),
@@ -55,10 +56,10 @@ class LoansAdminPage extends StatelessWidget {
             CenteredList(
               children: [
                 if (admin.requests.isEmpty)
-                  const EmptyState(
+                  EmptyState(
                     icon: Icons.inbox_outlined,
-                    title: 'Aucune demande',
-                    message: 'Les demandes d’emprunt apparaîtront ici.',
+                    title: tr('Aucune demande'),
+                    message: tr('Les demandes d’emprunt apparaîtront ici.'),
                   ),
                 for (final loan in admin.requests)
                   LoanCard(
@@ -74,17 +75,17 @@ class LoansAdminPage extends StatelessWidget {
                             userName: loan.userName,
                             loanId: loan.id,
                           ),
-                          success: 'Prêt validé.',
+                          success: tr('Prêt validé.'),
                         ),
-                        child: const Text('Valider le prêt'),
+                        child: Text(tr('Valider le prêt')),
                       ),
                       OutlinedButton(
                         onPressed: () => runAction(
                           context,
                           () => service.refuseLoan(loan),
-                          success: 'Demande refusée.',
+                          success: tr('Demande refusée.'),
                         ),
-                        child: const Text('Refuser'),
+                        child: Text(tr('Refuser')),
                       ),
                     ],
                   ),
@@ -93,10 +94,10 @@ class LoansAdminPage extends StatelessWidget {
             CenteredList(
               children: [
                 if (admin.outLoans.isEmpty)
-                  const EmptyState(
+                  EmptyState(
                     icon: Icons.done_all_rounded,
-                    title: 'Aucun prêt en cours',
-                    message: 'Tous les livres sont à la bibliothèque.',
+                    title: tr('Aucun prêt en cours'),
+                    message: tr('Tous les livres sont à la bibliothèque.'),
                   ),
                 for (final loan in admin.outLoans)
                   LoanCard(
@@ -105,7 +106,7 @@ class LoansAdminPage extends StatelessWidget {
                     actions: [
                       FilledButton(
                         onPressed: () => validateReturn(context, service, loan),
-                        child: const Text('Valider le retour'),
+                        child: Text(tr('Valider le retour')),
                       ),
                     ],
                   ),
@@ -114,10 +115,10 @@ class LoansAdminPage extends StatelessWidget {
             CenteredList(
               children: [
                 if (admin.openReservations.isEmpty)
-                  const EmptyState(
+                  EmptyState(
                     icon: Icons.hourglass_empty_rounded,
-                    title: 'Aucune réservation',
-                    message: 'Les files d’attente apparaîtront ici.',
+                    title: tr('Aucune réservation'),
+                    message: tr('Les files d’attente apparaîtront ici.'),
                   ),
                 for (final item in admin.openReservations)
                   _ReservationCard(item, service),
@@ -137,8 +138,7 @@ class _ReservationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final book =
-        context.watch<CatalogueProvider>().byId(reservation.bookId);
+    final book = context.watch<CatalogueProvider>().byId(reservation.bookId);
     final canServe =
         reservation.isWaiting && book != null && book.availableCopies > 0;
     return Panel(
@@ -155,7 +155,7 @@ class _ReservationCard extends StatelessWidget {
           const SizedBox(height: 8),
           StatusBadge(
             reservation.isWaiting && reservation.position > 0
-                ? 'En attente · n° ${reservation.position}'
+                ? tr('En attente · n° {0}', [reservation.position])
                 : reservation.statusLabel,
             reservationColor(reservation),
           ),
@@ -173,26 +173,28 @@ class _ReservationCard extends StatelessWidget {
                       userId: reservation.userId,
                       userName: reservation.userName,
                     ),
-                    success: 'Livre remis, prêt enregistré.',
+                    success: tr('Livre remis, prêt enregistré.'),
                   ),
-                  child: const Text('Remettre le livre'),
+                  child: Text(tr('Remettre le livre')),
                 ),
               if (canServe)
                 FilledButton(
                   onPressed: () => runAction(
                     context,
                     () => service.serveNext(reservation.bookId),
-                    success: 'Livre mis de côté pour le premier de la file.',
+                    success:
+                        tr('Livre mis de côté pour le premier de la file.'),
                   ),
-                  child: const Text('Servir la file'),
+                  child: Text(tr('Servir la file')),
                 ),
               OutlinedButton(
                 onPressed: () => runAction(
                   context,
                   () => service.refuseReservation(reservation),
-                  success: 'Réservation fermée.',
+                  success: tr('Réservation fermée.'),
                 ),
-                child: Text(reservation.isReady ? 'Libérer' : 'Refuser'),
+                child:
+                    Text(reservation.isReady ? tr('Libérer') : tr('Refuser')),
               ),
             ],
           ),

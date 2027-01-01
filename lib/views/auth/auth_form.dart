@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../widgets/common.dart';
+import '../../utils/i18n.dart';
 
 /// Connexion et création de compte.
 class AuthForm extends StatefulWidget {
@@ -32,7 +33,7 @@ class _AuthFormState extends State<AuthForm> {
   String? _checkEmail(String? value) =>
       RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value?.trim() ?? '')
           ? null
-          : 'Entre une adresse e-mail valide.';
+          : tr('Entre une adresse e-mail valide.');
 
   Future<void> _run(Future<void> Function() action, String success) async {
     setState(() => _busy = true);
@@ -45,24 +46,25 @@ class _AuthFormState extends State<AuthForm> {
     final service = context.read<AppAuthProvider>().service;
     final email = _email.text.trim();
     if (_login) {
-      _run(() => service.signIn(email, _password.text), 'Connexion réussie !');
+      _run(() => service.signIn(email, _password.text),
+          tr('Connexion réussie !'));
     } else {
       _run(
         () => service.register(_name.text.trim(), email, _password.text),
-        'Compte créé ! Tu peux demander ton adhésion.',
+        tr('Compte créé ! Tu peux demander ton adhésion.'),
       );
     }
   }
 
   void _reset() {
     if (_checkEmail(_email.text) != null) {
-      showMessage(context, 'Entre d’abord ton adresse e-mail.');
+      showMessage(context, tr('Entre d’abord ton adresse e-mail.'));
       return;
     }
     final service = context.read<AppAuthProvider>().service;
     _run(
       () => service.resetPassword(_email.text.trim()),
-      'E-mail de réinitialisation envoyé.',
+      tr('E-mail de réinitialisation envoyé.'),
     );
   }
 
@@ -76,16 +78,16 @@ class _AuthFormState extends State<AuthForm> {
         maxWidth: 460,
         children: [
           PageHeader(
-            title: _login ? 'Connexion' : 'Créer un compte',
-            subtitle: 'Retrouve ton espace lecteur BookShare.',
+            title: _login ? tr('Connexion') : tr('Créer un compte'),
+            subtitle: tr('Retrouve ton espace lecteur BookShare.'),
           ),
           if (!_login) ...[
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Nom et prénom',
-                prefixIcon: Icon(Icons.person_outline_rounded),
+              decoration: InputDecoration(
+                labelText: tr('Nom et prénom'),
+                prefixIcon: const Icon(Icons.person_outline_rounded),
               ),
               validator: requiredField,
             ),
@@ -94,9 +96,9 @@ class _AuthFormState extends State<AuthForm> {
           TextFormField(
             controller: _email,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'Adresse e-mail',
-              prefixIcon: Icon(Icons.email_outlined),
+            decoration: InputDecoration(
+              labelText: tr('Adresse e-mail'),
+              prefixIcon: const Icon(Icons.email_outlined),
             ),
             validator: _checkEmail,
           ),
@@ -105,10 +107,10 @@ class _AuthFormState extends State<AuthForm> {
             controller: _password,
             obscureText: _hidden,
             decoration: InputDecoration(
-              labelText: 'Mot de passe',
+              labelText: tr('Mot de passe'),
               prefixIcon: const Icon(Icons.lock_outline_rounded),
               suffixIcon: IconButton(
-                tooltip: _hidden ? 'Afficher' : 'Masquer',
+                tooltip: _hidden ? tr('Afficher') : tr('Masquer'),
                 onPressed: () => setState(() => _hidden = !_hidden),
                 icon: Icon(
                   _hidden
@@ -118,46 +120,47 @@ class _AuthFormState extends State<AuthForm> {
               ),
             ),
             validator: (value) => (value?.length ?? 0) < 6
-                ? 'Utilise au moins 6 caractères.'
+                ? tr('Utilise au moins 6 caractères.')
                 : null,
           ),
           if (!_login) ...[
             gap,
             TextFormField(
               obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Confirmer le mot de passe',
-                prefixIcon: Icon(Icons.lock_reset_rounded),
+              decoration: InputDecoration(
+                labelText: tr('Confirmer le mot de passe'),
+                prefixIcon: const Icon(Icons.lock_reset_rounded),
               ),
               validator: (value) => value == _password.text
                   ? null
-                  : 'Les mots de passe ne correspondent pas.',
+                  : tr('Les mots de passe ne correspondent pas.'),
             ),
           ],
           const SizedBox(height: 20),
           FilledButton(
             onPressed: _busy ? null : _submit,
-            child: Text(_login ? 'Se connecter' : 'Créer mon compte'),
+            child: Text(_login ? tr('Se connecter') : tr('Créer mon compte')),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: _busy
                 ? null
-                : () => _run(service.signInWithGoogle, 'Connexion réussie !'),
+                : () =>
+                    _run(service.signInWithGoogle, tr('Connexion réussie !')),
             icon: const Icon(Icons.account_circle_outlined),
-            label: const Text('Continuer avec Google'),
+            label: Text(tr('Continuer avec Google')),
           ),
           if (_login)
             TextButton(
               onPressed: _busy ? null : _reset,
-              child: const Text('Mot de passe oublié ?'),
+              child: Text(tr('Mot de passe oublié ?')),
             ),
           TextButton(
             onPressed: () => setState(() => _login = !_login),
             child: Text(
               _login
-                  ? 'Pas encore de compte ? Inscris-toi'
-                  : 'Déjà un compte ? Connecte-toi',
+                  ? tr('Pas encore de compte ? Inscris-toi')
+                  : tr('Déjà un compte ? Connecte-toi'),
             ),
           ),
         ],

@@ -6,6 +6,7 @@ import '../../providers/catalogue_provider.dart';
 import '../../widgets/book_widgets.dart';
 import '../../widgets/common.dart';
 import 'book_form_page.dart';
+import '../../utils/i18n.dart';
 
 class BooksAdminPage extends StatefulWidget {
   const BooksAdminPage({super.key});
@@ -24,7 +25,7 @@ class _BooksAdminPageState extends State<BooksAdminPage> {
     await runAction(
       context,
       service.importSamples,
-      success: 'Livres d’exemple ajoutés.',
+      success: tr('Livres d’exemple ajoutés.'),
     );
     if (mounted) setState(() => _importing = false);
   }
@@ -33,15 +34,15 @@ class _BooksAdminPageState extends State<BooksAdminPage> {
     final service = context.read<CatalogueProvider>().service;
     final ok = await confirm(
       context,
-      'Supprimer « ${book.title} » ?',
-      message: 'Cette action est définitive.',
-      action: 'Supprimer',
+      tr('Supprimer « {0} » ?', [book.title]),
+      message: tr('Cette action est définitive.'),
+      action: tr('Supprimer'),
     );
     if (!ok || !mounted) return;
     await runAction(
       context,
       () => service.deleteBook(book),
-      success: 'Livre supprimé.',
+      success: tr('Livre supprimé.'),
     );
   }
 
@@ -50,31 +51,31 @@ class _BooksAdminPageState extends State<BooksAdminPage> {
     final catalogue = context.watch<CatalogueProvider>();
     final books = catalogue.books.where((b) => b.matches(_query)).toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Catalogue')),
+      appBar: AppBar(title: Text(tr('Catalogue'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => push<void>(context, const BookFormPage()),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Ajouter un livre'),
+        label: Text(tr('Ajouter un livre')),
       ),
       body: CenteredList(
         children: [
           TextField(
             onChanged: (value) => setState(() => _query = value),
-            decoration: const InputDecoration(
-              hintText: 'Rechercher un livre',
-              prefixIcon: Icon(Icons.search_rounded),
+            decoration: InputDecoration(
+              hintText: tr('Rechercher un livre'),
+              prefixIcon: const Icon(Icons.search_rounded),
             ),
           ),
           const SizedBox(height: 14),
           if (!catalogue.loading && catalogue.books.isEmpty)
             EmptyState(
               icon: Icons.library_add_rounded,
-              title: 'Catalogue vide',
-              message: 'Ajoute un livre, ou importe une dizaine d’exemples '
-                  'pour commencer.',
+              title: tr('Catalogue vide'),
+              message: tr(
+                  'Ajoute un livre, ou importe une dizaine d’exemples pour commencer.'),
               action: OutlinedButton(
                 onPressed: _importing ? null : _import,
-                child: const Text('Importer les exemples'),
+                child: Text(tr('Importer les exemples')),
               ),
             ),
           for (final book in books)
@@ -82,7 +83,7 @@ class _BooksAdminPageState extends State<BooksAdminPage> {
               book: book,
               onTap: () => push<void>(context, BookFormPage(book: book)),
               trailing: IconButton(
-                tooltip: 'Supprimer',
+                tooltip: tr('Supprimer'),
                 icon: const Icon(Icons.delete_outline_rounded),
                 onPressed: () => _delete(book),
               ),

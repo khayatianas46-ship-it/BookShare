@@ -8,6 +8,7 @@ import '../../services/pdf_service.dart';
 import '../../services/stats_service.dart';
 import '../../utils/constants.dart';
 import '../../widgets/common.dart';
+import '../../utils/i18n.dart';
 
 class ReportsPage extends StatefulWidget {
   const ReportsPage({super.key});
@@ -29,14 +30,14 @@ class _ReportsPageState extends State<ReportsPage> {
     );
     final pdf = context.read<PdfService>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Rapports')),
+      appBar: AppBar(title: Text(tr('Rapports'))),
       body: CenteredList(
         children: [
           SegmentedButton<int>(
-            segments: const [
-              ButtonSegment(value: 30, label: Text('30 jours')),
-              ButtonSegment(value: 90, label: Text('3 mois')),
-              ButtonSegment(value: 365, label: Text('1 an')),
+            segments: [
+              ButtonSegment(value: 30, label: Text(tr('30 jours'))),
+              ButtonSegment(value: 90, label: Text(tr('3 mois'))),
+              ButtonSegment(value: 365, label: Text(tr('1 an'))),
             ],
             selected: {_days},
             onSelectionChanged: (value) => setState(() => _days = value.first),
@@ -45,24 +46,24 @@ class _ReportsPageState extends State<ReportsPage> {
           Panel(
             child: Column(
               children: [
-                _Line('Prêts sur la période', '${stats.loanCount}'),
-                _Line('Prêts en cours', '${stats.currentLoans}'),
-                _Line('En retard', '${stats.lateLoans}'),
+                _Line(tr('Prêts sur la période'), '${stats.loanCount}'),
+                _Line(tr('Prêts en cours'), '${stats.currentLoans}'),
+                _Line(tr('En retard'), '${stats.lateLoans}'),
                 _Line(
-                  'Taux de rotation (prêts par exemplaire)',
+                  tr('Taux de rotation (prêts par exemplaire)'),
                   stats.turnover.toStringAsFixed(2),
                 ),
                 _Line(
-                  'Pénalités',
+                  tr('Pénalités'),
                   '${stats.penalties.toStringAsFixed(2)} '
-                      '${LibraryConfig.currency}',
+                  '${LibraryConfig.currency}',
                 ),
               ],
             ),
           ),
-          const SectionTitle('Livres populaires'),
+          SectionTitle(tr('Livres populaires')),
           _Ranking(stats.popularBooks),
-          const SectionTitle('Membres actifs'),
+          SectionTitle(tr('Membres actifs')),
           _Ranking(stats.activeMembers),
           const SizedBox(height: 12),
           Wrap(
@@ -73,16 +74,16 @@ class _ReportsPageState extends State<ReportsPage> {
                 onPressed: () =>
                     runAction(context, () => pdf.shareReport(stats, _days)),
                 icon: const Icon(Icons.picture_as_pdf_outlined),
-                label: const Text('Exporter en PDF'),
+                label: Text(tr('Exporter en PDF')),
               ),
               OutlinedButton.icon(
                 onPressed: () => runAction(
                   context,
                   () => Clipboard.setData(ClipboardData(text: stats.toCsv())),
-                  success: 'CSV copié : colle-le dans un tableur.',
+                  success: tr('CSV copié : colle-le dans un tableur.'),
                 ),
                 icon: const Icon(Icons.copy_rounded),
-                label: const Text('Copier en CSV'),
+                label: Text(tr('Copier en CSV')),
               ),
             ],
           ),
@@ -116,7 +117,7 @@ class _Ranking extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (rows.isEmpty) return const Text('Aucun prêt sur la période.');
+    if (rows.isEmpty) return Text(tr('Aucun prêt sur la période.'));
     final best = rows.first.value;
     return Panel(
       child: Column(

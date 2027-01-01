@@ -99,12 +99,11 @@ List<Book> recommendBooks({
     genres[book.category] = (genres[book.category] ?? 0) + 1;
   }
   int score(Book book) => genres[book.category] ?? 0;
-  final result = books
-      .where((b) => !readIds.contains(b.id) && score(b) > 0)
-      .toList()
-    ..sort((a, b) {
-      final byScore = score(b).compareTo(score(a));
-      return byScore != 0 ? byScore : b.loanCount.compareTo(a.loanCount);
-    });
+  final result =
+      books.where((b) => !readIds.contains(b.id) && score(b) > 0).toList()
+        ..sort((a, b) {
+          final byScore = score(b).compareTo(score(a));
+          return byScore != 0 ? byScore : b.loanCount.compareTo(a.loanCount);
+        });
   return result.take(limit).toList();
 }

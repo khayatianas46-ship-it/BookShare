@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/library_exception.dart';
+import '../utils/i18n.dart';
 
 /// Bloc blanc arrondi, utilisé partout dans les maquettes.
 class Panel extends StatelessWidget {
@@ -215,11 +216,11 @@ Future<bool> confirm(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, false),
-          child: const Text('Annuler'),
+          child: Text(tr('Annuler')),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(dialogContext, true),
-          child: Text(action),
+          child: Text(tr(action)),
         ),
       ],
     ),
@@ -250,11 +251,11 @@ Future<String?> askText(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext),
-          child: const Text('Annuler'),
+          child: Text(tr('Annuler')),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(dialogContext, value.trim()),
-          child: Text(action),
+          child: Text(tr(action)),
         ),
       ],
     ),
@@ -265,8 +266,9 @@ Future<String?> askText(
 Future<T?> push<T>(BuildContext context, Widget page) =>
     Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
 
-String? requiredField(String? value) =>
-    value == null || value.trim().isEmpty ? 'Ce champ est obligatoire.' : null;
+String? requiredField(String? value) => value == null || value.trim().isEmpty
+    ? tr('Ce champ est obligatoire.')
+    : null;
 
 /// Choix de plusieurs genres.
 class GenrePicker extends StatelessWidget {
@@ -287,7 +289,7 @@ class GenrePicker extends StatelessWidget {
         children: [
           for (final genre in genres)
             FilterChip(
-              label: Text(genre),
+              label: Text(tr(genre)),
               selected: selected.contains(genre),
               onSelected: (value) => onChanged(genre, value),
             ),

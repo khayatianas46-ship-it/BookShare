@@ -4,14 +4,16 @@ import '../models/models.dart';
 import '../utils/constants.dart';
 import '../utils/library_exception.dart';
 import 'notification_service.dart';
+import '../utils/i18n.dart';
 
 /// Prêts, retours et réservations. Les stocks ne changent que dans des
 /// transactions, pour que deux bénévoles ne prêtent pas le même exemplaire.
 class LoanService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
   final NotificationService _notifications;
 
-  LoanService(this._notifications);
+  LoanService(this._notifications, {FirebaseFirestore? db})
+      : _db = db ?? FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> get _loans =>
       _db.collection('loans');
@@ -82,11 +84,11 @@ class LoanService {
       final bookSnapshot = await tx.get(_book(book.id));
       final existing = await tx.get(ref);
       if (!bookSnapshot.exists) {
-        throw const LibraryException('Ce livre n’existe plus.');
+        throw LibraryException(tr('Ce livre n’existe plus.'));
       }
       if (existing.exists &&
           Reservation.fromMap(existing.id, existing.data()!).isOpen) {
-        throw const LibraryException('Tu as déjà réservé ce livre.');
+        throw LibraryException(tr('Tu as déjà réservé ce livre.'));
       }
       final current = Book.fromMap(bookSnapshot.id, bookSnapshot.data()!);
       final position = current.waitingCount + 1;
@@ -122,8 +124,7 @@ class LoanService {
     String? loanId,
   }) async {
     final loanRef = loanId == null ? _loans.doc() : _loans.doc(loanId);
-    final reservationRef =
-        _reservations.doc(Reservation.idFor(bookId, userId));
+    final reservationRef = _reservations.doc(Reservation.idFor(bookId, userId));
     final now = DateTime.now();
     final due = now.add(const Duration(days: LibraryConfig.loanDays));
     String title = '';
@@ -134,10 +135,10 @@ class LoanService {
       final loanSnapshot = loanId == null ? null : await tx.get(loanRef);
 
       if (!bookSnapshot.exists) {
-        throw const LibraryException('Ce livre n’existe plus.');
+        throw LibraryException(tr('Ce livre n’existe plus.'));
       }
       if (loanSnapshot != null && loanSnapshot.data()?['status'] != 'demande') {
-        throw const LibraryException('Cette demande a déjà été traitée.');
+        throw LibraryException(tr('Cette demande a déjà été traitée.'));
       }
 
       final book = Book.fromMap(bookSnapshot.id, bookSnapshot.data()!);
@@ -154,7 +155,7 @@ class LoanService {
         changes['heldCopies'] = _atLeastZero(book.heldCopies - 1);
       } else {
         if (book.availableCopies <= 0) {
-          throw const LibraryException('Aucun exemplaire disponible.');
+          throw LibraryException(tr('Aucun exemplaire disponible.'));
         }
         changes['availableCopies'] = book.availableCopies - 1;
         if (reservation != null && reservation.isWaiting) {
@@ -219,7 +220,7 @@ class LoanService {
       final loanSnapshot = await tx.get(_loans.doc(loan.id));
       final data = loanSnapshot.data();
       if (data == null || !Loan.fromMap(loan.id, data).isOut) {
-        throw const LibraryException('Ce retour a déjà été validé.');
+        throw LibraryException(tr('Ce retour a déjà été validé.'));
       }
       final bookSnapshot = await tx.get(_book(loan.bookId));
       final next = await _firstWaiting(tx, queue);
@@ -258,11 +259,11 @@ class LoanService {
       final snapshot = await tx.get(_book(bookId));
       final next = await _firstWaiting(tx, queue);
       if (!snapshot.exists || next == null) {
-        throw const LibraryException('Personne n’attend ce livre.');
+        throw LibraryException(tr('Personne n’attend ce livre.'));
       }
       final book = Book.fromMap(snapshot.id, snapshot.data()!);
       if (book.availableCopies <= 0) {
-        throw const LibraryException('Aucun exemplaire disponible.');
+        throw LibraryException(tr('Aucun exemplaire disponible.'));
       }
       tx.update(snapshot.reference, {
         'availableCopies': book.availableCopies - 1,
@@ -290,7 +291,7 @@ class LoanService {
         final ref = _reservations.doc(reservation.id);
         final snapshot = await tx.get(ref);
         if (snapshot.data()?['status'] != 'disponible') {
-          throw const LibraryException('Cette réservation a changé.');
+          throw LibraryException(tr('Cette réservation a changé.'));
         }
         final bookSnapshot = await tx.get(_book(reservation.bookId));
         final next = await _firstWaiting(tx, queue);
@@ -377,7 +378,7 @@ class LoanService {
         final snapshot = await tx.get(ref);
         final bookSnapshot = await tx.get(_book(reservation.bookId));
         if (snapshot.data()?['status'] != 'en_attente') {
-          throw const LibraryException('Cette réservation a changé.');
+          throw LibraryException(tr('Cette réservation a changé.'));
         }
         tx.update(ref, {'status': status});
         if (bookSnapshot.exists) {

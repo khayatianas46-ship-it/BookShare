@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../utils/i18n.dart';
 
 /// Scanner de QR code et de code-barres. Renvoie le code lu. La saisie à la
 /// main reste possible si la caméra n'est pas disponible.
@@ -31,7 +32,7 @@ class _ScanPageState extends State<ScanPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
+        appBar: AppBar(title: Text(tr(widget.title))),
         body: Column(
           children: [
             Expanded(
@@ -42,12 +43,11 @@ class _ScanPageState extends State<ScanPage> {
                     _finish(barcode.rawValue);
                   }
                 },
-                errorBuilder: (context, error, child) => const Center(
+                errorBuilder: (context, error, child) => Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(24),
                     child: Text(
-                      'Caméra indisponible. Autorise son accès ou saisis le '
-                      'code ci-dessous.',
+                      tr('Caméra indisponible. Autorise son accès ou saisis le code ci-dessous.'),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -63,8 +63,8 @@ class _ScanPageState extends State<ScanPage> {
                     Expanded(
                       child: TextField(
                         controller: _manual,
-                        decoration: const InputDecoration(
-                          hintText: 'ISBN ou code du livre',
+                        decoration: InputDecoration(
+                          hintText: tr('ISBN ou code du livre'),
                         ),
                         onSubmitted: _finish,
                       ),

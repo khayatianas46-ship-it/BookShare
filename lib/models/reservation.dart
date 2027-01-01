@@ -1,4 +1,5 @@
 import '../utils/formatters.dart';
+import '../utils/i18n.dart';
 
 /// Statuts : 'en_attente', 'disponible' (livre mis de côté), 'terminee',
 /// 'annulee', 'refusee'. 'acceptee' vient de l'ancienne version.
@@ -57,17 +58,17 @@ class Reservation {
   String get statusLabel {
     switch (status) {
       case 'en_attente':
-        return 'En attente';
+        return tr('En attente');
       case 'disponible':
-        return 'Prêt à retirer';
+        return tr('Prêt à retirer');
       case 'terminee':
-        return 'Terminée';
+        return tr('Terminée');
       case 'annulee':
-        return 'Annulée';
+        return tr('Annulée');
       case 'refusee':
-        return 'Refusée';
+        return tr('Refusée');
       default:
-        return 'Acceptée';
+        return tr('Acceptée');
     }
   }
 }

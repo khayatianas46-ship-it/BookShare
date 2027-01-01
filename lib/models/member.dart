@@ -1,4 +1,5 @@
 import '../utils/formatters.dart';
+import '../utils/i18n.dart';
 
 /// Rôles : 'membre', 'benevole', 'admin'.
 /// Statuts : 'visiteur' (compte créé), 'en_attente' (adhésion demandée),
@@ -53,23 +54,23 @@ class Member {
   String get qrCode => 'bookshare:member:$id';
 
   String get roleLabel {
-    if (role == 'admin') return 'Bibliothécaire';
-    if (role == 'benevole') return 'Bénévole';
-    return status == 'actif' ? 'Membre' : 'Visiteur';
+    if (role == 'admin') return tr('Bibliothécaire');
+    if (role == 'benevole') return tr('Bénévole');
+    return status == 'actif' ? tr('Membre') : tr('Visiteur');
   }
 
   String get statusLabel {
     switch (status) {
       case 'actif':
-        return 'Actif';
+        return tr('Actif');
       case 'en_attente':
-        return 'En attente';
+        return tr('En attente');
       case 'suspendu':
-        return 'Suspendu';
+        return tr('Suspendu');
       case 'refuse':
-        return 'Refusé';
+        return tr('Refusé');
       default:
-        return isStaff ? 'Actif' : 'Visiteur';
+        return isStaff ? tr('Actif') : tr('Visiteur');
     }
   }
 }

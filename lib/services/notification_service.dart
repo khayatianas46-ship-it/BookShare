@@ -5,7 +5,9 @@ import '../utils/formatters.dart';
 
 /// Notifications dans l'application, en temps réel grâce à Firestore.
 class NotificationService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+  NotificationService({FirebaseFirestore? db})
+      : _db = db ?? FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> _of(String uid) =>
       _db.collection('users').doc(uid).collection('notifications');
@@ -18,15 +20,12 @@ class NotificationService {
         'createdAt': FieldValue.serverTimestamp(),
       };
 
-  Stream<List<AppNotification>> watch(String uid) => _of(uid)
-      .orderBy('createdAt', descending: true)
-      .limit(50)
-      .snapshots()
-      .map(
-        (snapshot) => snapshot.docs
-            .map((d) => AppNotification.fromMap(d.id, d.data()))
-            .toList(),
-      );
+  Stream<List<AppNotification>> watch(String uid) =>
+      _of(uid).orderBy('createdAt', descending: true).limit(50).snapshots().map(
+            (snapshot) => snapshot.docs
+                .map((d) => AppNotification.fromMap(d.id, d.data()))
+                .toList(),
+          );
 
   /// N'interrompt jamais l'action principale : un prêt validé reste validé
   /// même si la notification échoue.

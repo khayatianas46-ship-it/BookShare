@@ -9,9 +9,11 @@ import '../../utils/formatters.dart';
 import '../../widgets/common.dart';
 import '../auth/auth_form.dart';
 import '../catalogue/book_page.dart' show showQr;
+import '../clubs/clubs_page.dart';
 import '../documents/documents_page.dart';
 import 'edit_profile_page.dart';
 import 'settings_page.dart';
+import '../../utils/i18n.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -28,11 +30,11 @@ class ProfilePage extends StatelessWidget {
         children: [
           EmptyState(
             icon: Icons.person_off_outlined,
-            title: 'Profil indisponible',
-            message: 'Déconnecte-toi puis reconnecte-toi pour le recréer.',
+            title: tr('Profil indisponible'),
+            message: tr('Déconnecte-toi puis reconnecte-toi pour le recréer.'),
             action: OutlinedButton(
               onPressed: auth.service.signOut,
-              child: const Text('Se déconnecter'),
+              child: Text(tr('Se déconnecter')),
             ),
           ),
         ],
@@ -82,11 +84,12 @@ class ProfilePage extends StatelessWidget {
         _MembershipPanel(member),
         Row(
           children: [
-            _Stat('Prêts en cours', loans.open.length),
+            _Stat(tr('Prêts en cours'), loans.open.length),
             const SizedBox(width: 10),
-            _Stat('Livres lus', loans.loans.where((l) => l.isReturned).length),
+            _Stat(tr('Livres lus'),
+                loans.loans.where((l) => l.isReturned).length),
             const SizedBox(width: 10),
-            _Stat('Événements', events),
+            _Stat(tr('Événements'), events),
           ],
         ),
         Panel(
@@ -96,27 +99,32 @@ class ProfilePage extends StatelessWidget {
               if (member.isActive)
                 _Action(
                   Icons.qr_code_rounded,
-                  'Ma carte de membre',
+                  tr('Ma carte de membre'),
                   () => showQr(context, member.name, member.qrCode),
                 ),
               _Action(
                 Icons.edit_outlined,
-                'Modifier mon profil',
+                tr('Modifier mon profil'),
                 () => push<void>(context, EditProfilePage(member: member)),
               ),
               _Action(
+                Icons.groups_2_outlined,
+                tr('Clubs de lecture'),
+                () => push<void>(context, const ClubsPage()),
+              ),
+              _Action(
                 Icons.folder_outlined,
-                'Documents',
+                tr('Documents'),
                 () => push<void>(context, const DocumentsPage()),
               ),
               _Action(
                 Icons.palette_outlined,
-                'Apparence',
+                tr('Apparence et langue'),
                 () => push<void>(context, const SettingsPage()),
               ),
               _Action(
                 Icons.logout_rounded,
-                'Se déconnecter',
+                tr('Se déconnecter'),
                 () => runAction(context, auth.service.signOut),
               ),
             ],
@@ -141,10 +149,10 @@ class _MembershipPanel extends StatelessWidget {
           children: [
             Text(
               member.status == 'refuse'
-                  ? 'Ta demande d’adhésion a été refusée. Tu peux en envoyer '
-                      'une nouvelle.'
-                  : 'Deviens membre pour emprunter des livres et participer '
-                      'aux événements.',
+                  ? tr(
+                      'Ta demande d’adhésion a été refusée. Tu peux en envoyer une nouvelle.')
+                  : tr(
+                      'Deviens membre pour emprunter des livres et participer aux événements.'),
             ),
             const SizedBox(height: 12),
             FilledButton(
@@ -152,7 +160,7 @@ class _MembershipPanel extends StatelessWidget {
                 context,
                 EditProfilePage(member: member, applying: true),
               ),
-              child: const Text('Demander mon adhésion'),
+              child: Text(tr('Demander mon adhésion')),
             ),
           ],
         ),
@@ -161,8 +169,8 @@ class _MembershipPanel extends StatelessWidget {
     return Panel(
       child: Text(
         member.isSuspended
-            ? 'Ton compte est suspendu. Contacte la bibliothèque.'
-            : 'Ta demande d’adhésion est en cours de validation.',
+            ? tr('Ton compte est suspendu. Contacte la bibliothèque.')
+            : tr('Ta demande d’adhésion est en cours de validation.'),
       ),
     );
   }

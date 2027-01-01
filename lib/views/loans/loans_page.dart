@@ -11,6 +11,7 @@ import '../../utils/formatters.dart';
 import '../../widgets/book_widgets.dart';
 import '../../widgets/common.dart';
 import '../shell/main_shell.dart';
+import '../../utils/i18n.dart';
 
 class LoansPage extends StatelessWidget {
   final VoidCallback onLogin;
@@ -20,7 +21,7 @@ class LoansPage extends StatelessWidget {
   Widget build(BuildContext context) {
     if (context.watch<AppAuthProvider>().member == null) {
       return LoginRequired(
-        message: 'Connecte-toi pour suivre tes prêts et réservations.',
+        message: tr('Connecte-toi pour suivre tes prêts et réservations.'),
         onLogin: onLogin,
       );
     }
@@ -31,9 +32,11 @@ class LoansPage extends StatelessWidget {
         children: [
           TabBar(
             tabs: [
-              Tab(text: 'En cours (${provider.open.length})'),
-              Tab(text: 'Réservés (${provider.openReservations.length})'),
-              const Tab(text: 'Historique'),
+              Tab(text: tr('En cours ({0})', [provider.open.length])),
+              Tab(
+                  text:
+                      tr('Réservés ({0})', [provider.openReservations.length])),
+              Tab(text: tr('Historique')),
             ],
           ),
           if (provider.error != null)
@@ -89,18 +92,20 @@ class LoanCard extends StatelessWidget {
     final String dates;
     if (loan.isReturned) {
       final penalty = loan.penalty > 0
-          ? ' · Pénalité : ${loan.penalty.toStringAsFixed(2)} '
-              '${LibraryConfig.currency}'
+          ? tr(' · Pénalité : {0} {1}',
+              [loan.penalty.toStringAsFixed(2), LibraryConfig.currency])
           : '';
-      dates = 'Rendu le ${formatDate(loan.returnedAt)}$penalty';
+      dates = tr('Rendu le {0}{1}', [formatDate(loan.returnedAt), penalty]);
     } else if (loan.isOut) {
       dates = late
-          ? '${loan.daysLate(now)} jour(s) de retard · Pénalité : '
-              '${penaltyFor(loan.dueAt, now).toStringAsFixed(2)} '
-              '${LibraryConfig.currency}'
-          : 'Retour prévu : ${formatDate(loan.dueAt)}';
+          ? tr('{0} jour(s) de retard · Pénalité : {1} {2}', [
+              loan.daysLate(now),
+              penaltyFor(loan.dueAt, now).toStringAsFixed(2),
+              LibraryConfig.currency
+            ])
+          : tr('Retour prévu : {0}', [formatDate(loan.dueAt)]);
     } else {
-      dates = 'Demandé le ${formatDate(loan.requestedAt)}';
+      dates = tr('Demandé le {0}', [formatDate(loan.requestedAt)]);
     }
     return Panel(
       child: Column(
@@ -122,7 +127,7 @@ class LoanCard extends StatelessWidget {
                     Text(showMember ? loan.userName : loan.author),
                     const SizedBox(height: 8),
                     StatusBadge(
-                      late ? 'En retard' : loan.statusLabel,
+                      late ? tr('En retard') : loan.statusLabel,
                       loanColor(loan),
                     ),
                     const SizedBox(height: 8),
@@ -154,10 +159,10 @@ class _OpenLoans extends StatelessWidget {
     return CenteredList(
       children: [
         if (loans.isEmpty)
-          const EmptyState(
+          EmptyState(
             icon: Icons.menu_book_rounded,
-            title: 'Aucun prêt en cours',
-            message: 'Choisis un livre dans le catalogue pour l’emprunter.',
+            title: tr('Aucun prêt en cours'),
+            message: tr('Choisis un livre dans le catalogue pour l’emprunter.'),
           ),
         for (final loan in loans)
           LoanCard(
@@ -168,9 +173,9 @@ class _OpenLoans extends StatelessWidget {
                   onPressed: () => runAction(
                     context,
                     () => service.cancelRequest(loan),
-                    success: 'Demande annulée.',
+                    success: tr('Demande annulée.'),
                   ),
-                  child: const Text('Annuler la demande'),
+                  child: Text(tr('Annuler la demande')),
                 ),
               if (loan.canRenew(
                 DateTime.now(),
@@ -180,26 +185,27 @@ class _OpenLoans extends StatelessWidget {
                   onPressed: () => runAction(
                     context,
                     () => service.renew(loan),
-                    success:
-                        'Prêt prolongé de ${LibraryConfig.renewDays} jours.',
+                    success: tr('Prêt prolongé de {0} jours.',
+                        [LibraryConfig.renewDays]),
                   ),
-                  child: const Text('Prolonger'),
+                  child: Text(tr('Prolonger')),
                 ),
               if (loan.status == 'en_cours')
                 FilledButton(
                   onPressed: () => runAction(
                     context,
                     () => service.requestReturn(loan),
-                    success: 'Dépose le livre : un bénévole validera le retour.',
+                    success:
+                        tr('Dépose le livre : un bénévole validera le retour.'),
                   ),
-                  child: const Text('Rendre'),
+                  child: Text(tr('Rendre')),
                 ),
               if (loan.isOut)
                 TextButton.icon(
                   onPressed: () =>
                       runAction(context, () => pdf.shareReceipt(loan)),
                   icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: const Text('Reçu'),
+                  label: Text(tr('Reçu')),
                 ),
             ],
           ),
@@ -207,9 +213,12 @@ class _OpenLoans extends StatelessWidget {
           Panel(
             color: Theme.of(context).colorScheme.secondaryContainer,
             child: Text(
-              'Pense à rendre tes livres à temps : le retard coûte '
-              '${LibraryConfig.penaltyPerDay.toStringAsFixed(2)} '
-              '${LibraryConfig.currency} par jour.',
+              tr(
+                  'Pense à rendre tes livres à temps : le retard coûte {0} {1} par jour.',
+                  [
+                    LibraryConfig.penaltyPerDay.toStringAsFixed(2),
+                    LibraryConfig.currency
+                  ]),
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSecondaryContainer,
               ),
@@ -240,11 +249,11 @@ class _Reservations extends StatelessWidget {
     return CenteredList(
       children: [
         if (sorted.isEmpty)
-          const EmptyState(
+          EmptyState(
             icon: Icons.hourglass_empty_rounded,
-            title: 'Aucune réservation',
-            message: 'Quand un livre est déjà prêté, tu peux le réserver et '
-                'entrer dans la file d’attente.',
+            title: tr('Aucune réservation'),
+            message: tr(
+                'Quand un livre est déjà prêté, tu peux le réserver et entrer dans la file d’attente.'),
           ),
         for (final item in sorted)
           Panel(
@@ -266,8 +275,9 @@ class _Reservations extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         item.isWaiting && item.position > 0
-                            ? 'Position estimée : ${item.position}'
-                            : 'Demandé le ${formatDate(item.requestedAt)}',
+                            ? tr('Position estimée : {0}', [item.position])
+                            : tr('Demandé le {0}',
+                                [formatDate(item.requestedAt)]),
                         style: const TextStyle(fontSize: 12),
                       ),
                     ],
@@ -275,20 +285,20 @@ class _Reservations extends StatelessWidget {
                 ),
                 if (item.isWaiting)
                   IconButton(
-                    tooltip: 'Annuler la réservation',
+                    tooltip: tr('Annuler la réservation'),
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () async {
                       final ok = await confirm(
                         context,
-                        'Annuler cette réservation ?',
-                        message: 'Tu perdras ta place dans la file.',
-                        action: 'Annuler la réservation',
+                        tr('Annuler cette réservation ?'),
+                        message: tr('Tu perdras ta place dans la file.'),
+                        action: tr('Annuler la réservation'),
                       );
                       if (!ok || !context.mounted) return;
                       await runAction(
                         context,
                         () => service.cancelReservation(item),
-                        success: 'Réservation annulée.',
+                        success: tr('Réservation annulée.'),
                       );
                     },
                   ),
@@ -310,10 +320,10 @@ class _History extends StatelessWidget {
     return CenteredList(
       children: [
         if (loans.isEmpty)
-          const EmptyState(
+          EmptyState(
             icon: Icons.history_rounded,
-            title: 'Historique vide',
-            message: 'Tes livres rendus apparaîtront ici.',
+            title: tr('Historique vide'),
+            message: tr('Tes livres rendus apparaîtront ici.'),
           ),
         for (final loan in loans)
           LoanCard(
@@ -324,7 +334,7 @@ class _History extends StatelessWidget {
                   onPressed: () =>
                       runAction(context, () => pdf.shareReceipt(loan)),
                   icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: const Text('Reçu'),
+                  label: Text(tr('Reçu')),
                 ),
             ],
           ),

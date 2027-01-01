@@ -6,6 +6,7 @@ import '../../services/auth_service.dart';
 import '../../services/file_service.dart';
 import '../../utils/constants.dart';
 import '../../widgets/common.dart';
+import '../../utils/i18n.dart';
 
 /// Modification du profil, et formulaire d'adhésion si [applying] est vrai.
 class EditProfilePage extends StatefulWidget {
@@ -78,7 +79,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
           proofUrl: proofUrl,
         );
       },
-      success: widget.applying ? 'Demande envoyée !' : 'Profil mis à jour.',
+      success:
+          widget.applying ? tr('Demande envoyée !') : tr('Profil mis à jour.'),
     );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -91,7 +93,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     const gap = SizedBox(height: 14);
     return Scaffold(
       appBar: AppBar(
-        title: Text(applying ? 'Demande d’adhésion' : 'Mon profil'),
+        title: Text(applying ? tr('Demande d’adhésion') : tr('Mon profil')),
       ),
       body: Form(
         key: _formKey,
@@ -100,7 +102,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             if (!applying) ...[
               TextFormField(
                 controller: _name,
-                decoration: const InputDecoration(labelText: 'Nom et prénom'),
+                decoration: InputDecoration(labelText: tr('Nom et prénom')),
                 validator: requiredField,
               ),
               gap,
@@ -108,7 +110,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             TextFormField(
               controller: _phone,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Téléphone'),
+              decoration: InputDecoration(labelText: tr('Téléphone')),
               validator: applying ? requiredField : null,
             ),
             if (applying) ...[
@@ -116,7 +118,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               TextFormField(
                 controller: _address,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Adresse'),
+                decoration: InputDecoration(labelText: tr('Adresse')),
                 validator: requiredField,
               ),
               gap,
@@ -124,19 +126,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 onPressed: _pickProof,
                 icon: const Icon(Icons.attach_file_rounded),
                 label: Text(
-                  _proof?.name ?? 'Joindre un justificatif (facultatif)',
+                  _proof?.name ?? tr('Joindre un justificatif (facultatif)'),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.only(top: 6),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  'PDF, JPG ou PNG, 5 Mo maximum.',
-                  style: TextStyle(fontSize: 12),
+                  tr('PDF, JPG ou PNG, 5 Mo maximum.'),
+                  style: const TextStyle(fontSize: 12),
                 ),
               ),
             ],
-            const SectionTitle('Mes genres favoris'),
+            SectionTitle(tr('Mes genres favoris')),
             GenrePicker(
               genres: bookCategories,
               selected: _genres,
@@ -149,10 +151,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
               onPressed: _saving ? null : _save,
               child: Text(
                 _saving
-                    ? 'Envoi…'
+                    ? tr('Envoi…')
                     : applying
-                        ? 'Envoyer ma demande'
-                        : 'Enregistrer',
+                        ? tr('Envoyer ma demande')
+                        : tr('Enregistrer'),
               ),
             ),
           ],

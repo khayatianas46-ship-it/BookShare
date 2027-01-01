@@ -10,6 +10,7 @@ import '../../utils/formatters.dart';
 import '../../widgets/common.dart';
 import '../chat/chat_page.dart';
 import '../documents/documents_page.dart' show openLink;
+import '../../utils/i18n.dart';
 
 class MembersAdminPage extends StatefulWidget {
   const MembersAdminPage({super.key});
@@ -40,7 +41,7 @@ class _MembersAdminPageState extends State<MembersAdminPage> {
           type: 'adhesion',
         );
       },
-      success: 'Membre mis à jour.',
+      success: tr('Membre mis à jour.'),
     );
   }
 
@@ -59,7 +60,7 @@ class _MembersAdminPageState extends State<MembersAdminPage> {
     final role = await showDialog<String>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: Text('Droits de ${member.name}'),
+        title: Text(tr('Droits de {0}', [member.name])),
         children: [
           for (final entry in const {
             'membre': 'Membre',
@@ -69,7 +70,9 @@ class _MembersAdminPageState extends State<MembersAdminPage> {
             SimpleDialogOption(
               onPressed: () => Navigator.pop(dialogContext, entry.key),
               child: Text(
-                entry.key == member.role ? '${entry.value} ✓' : entry.value,
+                entry.key == member.role
+                    ? '${tr(entry.value)} ✓'
+                    : tr(entry.value),
               ),
             ),
         ],
@@ -79,7 +82,7 @@ class _MembersAdminPageState extends State<MembersAdminPage> {
     await runAction(
       context,
       () => service.setRole(member.id, role),
-      success: 'Droits mis à jour.',
+      success: tr('Droits mis à jour.'),
     );
   }
 
@@ -101,14 +104,14 @@ class _MembersAdminPageState extends State<MembersAdminPage> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Membres')),
+      appBar: AppBar(title: Text(tr('Membres'))),
       body: CenteredList(
         children: [
           TextField(
             onChanged: (value) => setState(() => _query = value),
-            decoration: const InputDecoration(
-              hintText: 'Nom ou e-mail',
-              prefixIcon: Icon(Icons.search_rounded),
+            decoration: InputDecoration(
+              hintText: tr('Nom ou e-mail'),
+              prefixIcon: const Icon(Icons.search_rounded),
             ),
           ),
           const SizedBox(height: 14),
@@ -139,7 +142,7 @@ class _MembersAdminPageState extends State<MembersAdminPage> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Écrire',
+                        tooltip: tr('Écrire'),
                         onPressed: () => _write(member),
                         icon: const Icon(Icons.chat_bubble_outline_rounded),
                       ),
@@ -149,8 +152,8 @@ class _MembersAdminPageState extends State<MembersAdminPage> {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        'Téléphone : ${member.phone}\n'
-                        'Adresse : ${member.address}',
+                        tr('Téléphone : {0}\nAdresse : {1}',
+                            [member.phone, member.address]),
                       ),
                     ),
                   if (member.id != auth.member?.id) ...[
@@ -165,31 +168,31 @@ class _MembersAdminPageState extends State<MembersAdminPage> {
                               context,
                               () => openLink(member.proofUrl),
                             ),
-                            child: const Text('Justificatif'),
+                            child: Text(tr('Justificatif')),
                           ),
                         if (member.status == 'en_attente') ...[
                           FilledButton(
                             onPressed: () => _setStatus(member, 'actif'),
-                            child: const Text('Valider'),
+                            child: Text(tr('Valider')),
                           ),
                           OutlinedButton(
                             onPressed: () => _setStatus(member, 'refuse'),
-                            child: const Text('Refuser'),
+                            child: Text(tr('Refuser')),
                           ),
                         ] else if (member.isSuspended)
                           OutlinedButton(
                             onPressed: () => _setStatus(member, 'actif'),
-                            child: const Text('Réactiver'),
+                            child: Text(tr('Réactiver')),
                           )
                         else if (member.role == 'membre' && member.isActive)
                           OutlinedButton(
                             onPressed: () => _setStatus(member, 'suspendu'),
-                            child: const Text('Suspendre'),
+                            child: Text(tr('Suspendre')),
                           ),
                         if (auth.isAdmin)
                           TextButton(
                             onPressed: () => _chooseRole(member),
-                            child: const Text('Droits'),
+                            child: Text(tr('Droits')),
                           ),
                       ],
                     ),

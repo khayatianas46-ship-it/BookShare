@@ -10,6 +10,7 @@ import '../../utils/library_exception.dart';
 import '../../widgets/book_widgets.dart';
 import '../../widgets/common.dart';
 import '../scan/scan_page.dart';
+import '../../utils/i18n.dart';
 
 /// Ajout et modification d'un livre.
 class BookFormPage extends StatefulWidget {
@@ -27,8 +28,7 @@ class _BookFormPageState extends State<BookFormPage> {
   late final _isbn = TextEditingController(text: widget.book?.isbn);
   late final _barcode = TextEditingController(text: widget.book?.barcode);
   late final _summary = TextEditingController(text: widget.book?.summary);
-  late final _tags =
-      TextEditingController(text: widget.book?.tags.join(', '));
+  late final _tags = TextEditingController(text: widget.book?.tags.join(', '));
   late final _cover = TextEditingController(text: widget.book?.coverUrl);
   late final _copies =
       TextEditingController(text: '${widget.book?.totalCopies ?? 1}');
@@ -62,7 +62,7 @@ class _BookFormPageState extends State<BookFormPage> {
   Future<void> _scan() async {
     final code = await push<String>(
       context,
-      const ScanPage(title: 'Scanner l’ISBN'),
+      ScanPage(title: tr('Scanner l’ISBN')),
     );
     if (code == null || !mounted) return;
     final result = parseScan(code);
@@ -80,8 +80,8 @@ class _BookFormPageState extends State<BookFormPage> {
     await _run(() async {
       final found = await service.lookupIsbn(_isbn.text);
       if (found == null) {
-        throw const LibraryException(
-          'Livre introuvable en ligne. Complète la fiche à la main.',
+        throw LibraryException(
+          tr('Livre introuvable en ligne. Complète la fiche à la main.'),
         );
       }
       if (!mounted) return;
@@ -123,7 +123,7 @@ class _BookFormPageState extends State<BookFormPage> {
     );
     final ok = await _run(
       () => book.id.isEmpty ? service.addBook(book) : service.updateBook(book),
-      success: 'Livre enregistré.',
+      success: tr('Livre enregistré.'),
     );
     if (ok && mounted) Navigator.pop(context);
   }
@@ -138,11 +138,13 @@ class _BookFormPageState extends State<BookFormPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.book == null ? 'Ajouter un livre' : 'Modifier le livre',
+          widget.book == null
+              ? tr('Ajouter un livre')
+              : tr('Modifier le livre'),
         ),
         actions: [
           IconButton(
-            tooltip: 'Scanner l’ISBN',
+            tooltip: tr('Scanner l’ISBN'),
             onPressed: _busy ? null : _scan,
             icon: const Icon(Icons.qr_code_scanner_rounded),
           ),
@@ -168,29 +170,29 @@ class _BookFormPageState extends State<BookFormPage> {
                 const SizedBox(width: 10),
                 OutlinedButton(
                   onPressed: _busy ? null : _lookup,
-                  child: const Text('Remplir'),
+                  child: Text(tr('Remplir')),
                 ),
               ],
             ),
             gap,
             TextFormField(
               controller: _title,
-              decoration: const InputDecoration(labelText: 'Titre du livre'),
+              decoration: InputDecoration(labelText: tr('Titre du livre')),
               validator: requiredField,
             ),
             gap,
             TextFormField(
               controller: _author,
-              decoration: const InputDecoration(labelText: 'Auteur'),
+              decoration: InputDecoration(labelText: tr('Auteur')),
               validator: requiredField,
             ),
             gap,
             DropdownButtonFormField<String>(
               value: _category,
-              decoration: const InputDecoration(labelText: 'Genre'),
+              decoration: InputDecoration(labelText: tr('Genre')),
               items: [
                 for (final category in categories)
-                  DropdownMenuItem(value: category, child: Text(category)),
+                  DropdownMenuItem(value: category, child: Text(tr(category))),
               ],
               onChanged: (value) =>
                   setState(() => _category = value ?? _category),
@@ -200,32 +202,32 @@ class _BookFormPageState extends State<BookFormPage> {
               controller: _copies,
               keyboardType: TextInputType.number,
               decoration:
-                  const InputDecoration(labelText: 'Nombre d’exemplaires'),
+                  InputDecoration(labelText: tr('Nombre d’exemplaires')),
               validator: (value) => (int.tryParse(value ?? '') ?? 0) < 1
-                  ? 'Saisis un nombre supérieur à zéro.'
+                  ? tr('Saisis un nombre supérieur à zéro.')
                   : null,
             ),
             gap,
             TextFormField(
               controller: _barcode,
-              decoration: const InputDecoration(
-                labelText: 'Code-barres interne (facultatif)',
+              decoration: InputDecoration(
+                labelText: tr('Code-barres interne (facultatif)'),
               ),
             ),
             gap,
             TextFormField(
               controller: _summary,
               maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Résumé'),
+              decoration: InputDecoration(labelText: tr('Résumé')),
             ),
             gap,
             TextFormField(
               controller: _tags,
-              decoration: const InputDecoration(
-                labelText: 'Tags, séparés par des virgules',
+              decoration: InputDecoration(
+                labelText: tr('Tags, séparés par des virgules'),
               ),
             ),
-            const SectionTitle('Couverture'),
+            SectionTitle(tr('Couverture')),
             ListenableBuilder(
               listenable: Listenable.merge([_cover, _title]),
               builder: (context, _) => Row(
@@ -243,15 +245,15 @@ class _BookFormPageState extends State<BookFormPage> {
                       children: [
                         TextFormField(
                           controller: _cover,
-                          decoration: const InputDecoration(
-                            labelText: 'Lien de l’image',
+                          decoration: InputDecoration(
+                            labelText: tr('Lien de l’image'),
                           ),
                         ),
                         const SizedBox(height: 8),
                         TextButton.icon(
                           onPressed: _busy ? null : _uploadCover,
                           icon: const Icon(Icons.image_outlined),
-                          label: const Text('Importer une image'),
+                          label: Text(tr('Importer une image')),
                         ),
                       ],
                     ),
@@ -262,7 +264,7 @@ class _BookFormPageState extends State<BookFormPage> {
             const SizedBox(height: 22),
             FilledButton(
               onPressed: _busy ? null : _save,
-              child: const Text('Enregistrer le livre'),
+              child: Text(tr('Enregistrer le livre')),
             ),
           ],
         ),
